@@ -8,7 +8,7 @@ description: The experiments behind Maxim's headline claim — that substrate pe
 - **Dates:** 2026-04-06 to 2026-05-30 (Exp 37 re-fired 2026-08-21/22; Exp 10 re-run 2026-09-27).
 - **Releases:** the 1.0 research claim.
 - **Experiments covered:** [Exp 63c](/research/experiments/exp-63c/) · [Exp 63b](/research/experiments/exp-63b/) · [Exp 63](/research/experiments/exp-63/) · [Exp 37](/research/experiments/exp-37-graduation/) · [Exp 12](/research/experiments/exp-12/) · [Exp 10](/research/experiments/exp-10/) · [B2](/research/experiments/behavioral-convergence-exp2/) · [B3](/research/experiments/behavioral-convergence-exp3-tier2/) · [B4](/research/experiments/behavioral-convergence-exp4-tier3/) · [Hippocampal recall](/research/experiments/hippocampal-recall-run-notes/) · [Temporal credit](/research/experiments/temporal-credit-validation/)
-- **Current as of 2026-11-22** (pymaxim 1.3.4).
+- **Current as of 2026-12-05** (pymaxim 1.3.5).
 :::
 
 ## The question
