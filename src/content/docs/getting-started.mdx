@@ -22,24 +22,93 @@ such as the Reachy robot.
 pip install pymaxim
 ```
 
-That resolves to the current stable release, **1.3.4 "Robot and recall"** (published
-2026-11-22 UTC) —
-[release notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.4) ·
-[changelog](https://github.com/dennys246/Maxim/blob/v1.3.4/CHANGELOG.md) ·
-[PyPI](https://pypi.org/project/pymaxim/1.3.4/).
-**Read [upgrading to 1.3.4](/installation/#upgrading-to-134) before you upgrade.**
+That resolves to the current stable release, **1.3.5 "Quiet room"** (published
+2026-12-05 UTC) —
+[release notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.5) ·
+[changelog](https://github.com/dennys246/Maxim/blob/v1.3.5/CHANGELOG.md) ·
+[PyPI](https://pypi.org/project/pymaxim/1.3.5/).
+**Read [upgrading to 1.3.5](/installation/#upgrading-to-135) before you upgrade.**
+
+:::caution[1.3.5 breaks some Python calls on purpose]
+`AgentConfig(with_bio_stack=True)` refuses `remembers=False` or `learns=False`. LLM-calling
+components need `role=`, and `run_loop_stack` needs `identity=`. `MaximAgent(shared_router=)`
+and `ExecAgent(shared_router=)` are required, and `None` now means no LLM. More changes break
+some callers. Each break, with what to do, is in
+[upgrading to 1.3.5](/installation/#breaking-changes).
+:::
+
+:::danger[1.3.5 fixes four security advisories: upgrade to 1.3.5]
+Four advisories affect pymaxim 1.3.4 and earlier, and are fixed in 1.3.5:
+
+- [GHSA-vqv5-8452-qvm5](https://github.com/dennys246/Maxim/security/advisories/GHSA-vqv5-8452-qvm5): under `strict` (the default) and `standard` redaction, the current percept's heard
+  speech and typed input, and some learned-experience tool results, still reached a cloud provider.
+- [GHSA-6q46-55c7-j3qr](https://github.com/dennys246/Maxim/security/advisories/GHSA-6q46-55c7-j3qr): the leader proxy's handling of the request target and body framing let a client
+  steer the upstream request.
+- [GHSA-rjg9-f5r9-7x7p](https://github.com/dennys246/Maxim/security/advisories/GHSA-rjg9-f5r9-7x7p): a provider whose configured `base_url` was blocked fell back to `OPENAI_BASE_URL`
+  or api.openai.com with its own key, `--cloud-fallback` sent other cloud providers' keys to
+  api.openai.com, and an explicit provider entry could inherit another provider's endpoint or key.
+- [GHSA-rm3x-grr2-hfff](https://github.com/dennys246/Maxim/security/advisories/GHSA-rm3x-grr2-hfff): a lane's remote API key (the leader key, in a peer setup) could be written to logs,
+  a doctor row and `maxim config` output, and the console token to a log through the `maxim serve`
+  startup banner.
+
+**Rotate what may have leaked.** If a host ran 1.3.4 or earlier with a remote lane, rotate the
+key that lane uses. For the leader key: `maxim tunnel key rotate` on the leader and restart it,
+then `maxim peer key set <new key>` on each peer. If `maxim serve` ran with its output going to a
+log file or a system journal, rotate the console token with `maxim serve --rotate-token`. On a
+Reachy Mini, also clear the robot's journal after upgrading (the GHSA-rm3x advisory gives the
+steps). Details are in [upgrading to 1.3.5](/installation/#security).
+:::
+
+1.3.5 makes the agent's gates hold: plan approval, the framing of untrusted text, and an
+offline mode the process enforces. Fewer private words reach the logs and the cloud. Every LLM
+call is now attributed to the agent and role that made it, or recorded as `unattributed` when
+none is bound. 1.3.5 makes **no new behavioural claim**. What changes for you:
+
+- **A refusal is no longer read as a "yes", and a "yes" runs the plan exactly once.** Plan
+  approval, action confirmation and the timeout-retry prompt share one reader: only a whole
+  `yes`, `y` or `approve` approves. "ok", "sure" and "go ahead" ask again. Before, the
+  plan-approval parser approved "stop, don't run it", and an approval never executed anything in
+  production.
+- **Outside text is framed.** Stored outside text reaches a prompt only inside an
+  untrusted-content frame, and a live voice request is labelled on its first prompt as heard
+  from an unverified speaker.
+- **An offline mode the process enforces.** With `maxim config set llm.offline true` the router
+  runs in-process lanes only, a cloud, peer or loopback-server lane refuses by name, and each path
+  that would fetch or spawn refuses first. It works on macOS and Linux only; on Windows it
+  refuses to start.
+- **Fewer private words in the logs.** Private tool output and model replies no longer reach
+  `MAXIM_LOG_FILE`, stdout or the leader's `/v1/debug/logs` as text, and URLs in logs, errors and
+  network replies have their credentials, private paths and query keys removed.
+- **`robots.yaml` is strict and typed.** A broken file stops a robot run instead of running
+  headless, and Maxim no longer reads `robots.yaml` or `llm.json` from the directory it was
+  started in.
+
+**What 1.3.5 says about the evidence.** No ledger row changed status, and there is no new
+behavioural claim. Cross-session recall (T1-16) stays
+[EARNED (narrow)](/research/evidence/#cross-session-memory-persistence), as in 1.3.4. Exp 37's
+cross-session result (T1-2) is stale: it ships under the committed exception
+`release-1.3.5-T1-2`, and carries no earned claim. The three survival-fear results (T1-13, T1-14
+and T1-15) stay partial: they match their floor, but their gain over a no-memory baseline is not
+shown.
+
+If you are coming from 1.3.3 or earlier, read [upgrading to 1.3.4](/installation/#upgrading-to-134)
+as well.
+
+### 1.3.4 "Robot and recall"
+
+Published 2026-11-22 UTC ([notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.4)).
 
 :::caution[1.3.4 breaks some Python calls on purpose]
 Every executor takes a required `ToolPolicy` (`permissions=` is removed). `maxim.run()`'s
 path-taking file tools reach only the run's workspace. `TimeoutPolicy.total_s` is renamed
 `pool_s`. `create.pool` needs an LLM router, and `create.router` raises `ConfigurationError`
 instead of returning `None`. Custom `ResponseOutput` speakers change too. Each break, with what
-to do, is in [upgrading to 1.3.4](/installation/#breaking-changes).
+to do, is in [upgrading to 1.3.4](/installation/#breaking-changes-1).
 :::
 
-:::danger[1.3.4 fixes two cloud-redaction advisories: upgrade to 1.3.4]
+:::danger[1.3.4 fixed two cloud-redaction advisories]
 If you route to a cloud model under the `strict` or `standard` cloud redaction policy, upgrade
-to 1.3.4. Both advisories are rated medium and affect pymaxim 1.3.3 and earlier:
+to 1.3.4 or later. Both advisories are rated medium and affect pymaxim 1.3.3 and earlier:
 
 - [GHSA-8r36-g3rm-mf85](https://github.com/dennys246/Maxim/security/advisories/GHSA-8r36-g3rm-mf85): strict cloud redaction ended a private section at any header-shaped content line, so
   the rest of that section could reach the cloud model.
@@ -48,7 +117,7 @@ to 1.3.4. Both advisories are rated medium and affect pymaxim 1.3.3 and earlier:
 
 Local-only routing and the `relaxed` policy are not affected. 1.3.4 redacts private prompt
 sections by section identity instead of by their text. Details are in
-[upgrading to 1.3.4](/installation/#security).
+[upgrading to 1.3.4](/installation/#security-1).
 :::
 
 1.3.4 ships the defects [maxim-pulse](https://github.com/dennys246/maxim-pulse) (the separate
@@ -80,7 +149,7 @@ mechanism or the head's real range with the body held is an open question with P
 embodied run on the robot is still owed
 ([#1708](https://github.com/dennys246/Maxim/issues/1708)).
 
-**What 1.3.4 says about the evidence.** Cross-session recall (ledger row T1-16) moved from
+**What 1.3.4 said about the evidence.** Cross-session recall (ledger row T1-16) moved from
 stale to **EARNED (narrow)** on 2026-11-13, on
 [Exp 63c](/research/evidence/#cross-session-memory-persistence): one scripted 8-turn resume on
 one model, whose cues reuse the words planted before it. The raise is an owner reading of the

@@ -11,11 +11,17 @@ All configuration lives in `~/.maxim/` (override with `$MAXIM_DATA_HOME`):
 
 | File | Purpose |
 | --- | --- |
-| `llm.json` | LLM model selection, quantization, per-mode response sizing |
+| `config/llm.json` | LLM model selection, quantization, per-mode response sizing |
 | `robots.yaml` | Robot connection settings (type, name, timeout) |
 | `phrase_responses.json` | Voice command mappings ("Maxim sleep" → sleep mode) |
 | `key_responses.json` | Keyboard shortcut bindings |
 | `whisper.json` | Audio transcription settings (model size, compute type) |
+
+Since 1.3.5 Maxim no longer reads `./robots.yaml`, `./llm.json` or `./data/util/llm.json` from
+the directory it was started in: keep them at `~/.maxim/robots.yaml` and
+`~/.maxim/config/llm.json`. Maxim logs a warning naming an `llm.json` it ignores. Response and
+whisper config are still read from the launch directory
+([#1825](https://github.com/dennys246/Maxim/issues/1825), open).
 
 ## Where Data Lives
 
@@ -58,6 +64,7 @@ maxim config set proxy.allow_remote_update true    # leader: allow peer update/r
 maxim config set llm.profile qwen2.5-32b-instruct  # default model
 maxim config set llm.n_ctx 16384                   # context window
 maxim config set llm.auto_download true            # consent to download a missing GGUF (read on every path since 1.3.3)
+maxim config set llm.offline true                  # offline mode the process enforces: in-process lanes only (1.3.5; macOS and Linux)
 maxim config set llm.max_response_tokens 256       # per-call max_tokens + prompt reserve (engine main, after 1.1.4)
 maxim config set llm.deliberation_max_cycles 1     # PFC deliberation cap; 1 = one LLM call per turn (same)
 maxim config set auto_spawn.llm_server true        # spawn llama-cpp-server
@@ -98,7 +105,7 @@ downloads a model silently. Set `maxim config set llm.auto_download true`, or ca
 MAXIM_LLM_ENABLED=1                   # Enable LLM inference
 MAXIM_LLM_PROFILE=smollm-1.7b-instruct  # Model profile
 MAXIM_LLM_QUANTIZATION=Q4_K_M         # Quantization level
-MAXIM_ROBOT_NAME=reachy_mini           # Robot identifier
+MAXIM_ROBOT_NAME=reachy_mini           # Robot identifier (since 1.3.5, setting it alone no longer enters the robot runtime)
 
 # GPU control
 

@@ -219,10 +219,13 @@ does not:
 - **The honest limit in 1.3.1: passive → active was not gated**
   ([#924](https://github.com/dennys246/Maxim/issues/924); the agent's side is closed in
   1.3.2, [below](#since-132-capability-goes-down-not-up)). Active mode runs shell
-  and sandbox tools under approval, and a non-interactive run answers every
+  and sandbox tools under approval, and a non-interactive run answered every
   confirmation "yes", so an unattended passive agent could switch itself to active and
-  act. #924 closed the agent's side in 1.3.2. What remains: a non-interactive run still
-  answers every confirmation "yes", and the in-session approval surface
+  act. #924 closed the agent's side in 1.3.2. Since 1.3.5 a non-interactive run's own "yes" is
+  a machine approval, not a person's ([#1185](https://github.com/dennys246/Maxim/issues/1185)):
+  at SUPERVISED its auto-yes to a confirmation is refused instead of running the action, and a
+  headless PLANNING run executes allow-listed tools and refuses anything that needs a person.
+  What remains: the in-session approval surface
   ([#922](https://github.com/dennys246/Maxim/issues/922)) is still open.
 - **The sandbox runs what was approved, and only inside the sandbox**
   ([#800](https://github.com/dennys246/Maxim/issues/800)–[#802](https://github.com/dennys246/Maxim/issues/802)).
