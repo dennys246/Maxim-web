@@ -653,6 +653,18 @@ rather than only being pre-loaded before a run. The first phase of that work has
 the engine; the behavioural validation that it produces a better agent is future work, and
 nothing on this site should be read as claiming it yet.
 
+**Grounding is under way, but nothing acts on it yet.** Today Maxim's concepts are similar by name, not by what
+they do to the body. The word side (text percepts, affordance names, the ATL) and the body side (the
+sensor channels the NAc acts on) are separate, and nothing joins them
+([body and word worlds](https://github.com/dennys246/Maxim/blob/main/docs/wiring/body-and-word-worlds.md)).
+The engine's 1.4 grounding line plans to change that with three parts: an autonomic code for what
+an action does to the body, a thalamic relay with receptors and afferent tracks, and an
+action-conditioned forward model that learns to predict those consequences
+([`grounding.md`](https://github.com/dennys246/Maxim/blob/main/docs/plans/grounding.md)). Its first
+piece shipped in 1.3.2: a record of what each tool the agent runs does to its own body (GL2a). It is
+record-only, and nothing reads it to act. Each part enters as engineering. Nothing is claimed for the line until its first claim stage, GL5, records an
+outcome.
+
 **The 1.4 survival rungs owe more than the fear rows did.** After B1, each of 1.4's planned
 rungs E1–E3 must run the *mechanism twin* (a plain state-value learner given the same prior,
 which is what Maxim's fear mechanism reduces to) as an arm, and a rung that is to be earned

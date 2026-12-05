@@ -5,7 +5,9 @@ description: Maxim's semantic memory layer — concepts, entities, and typed rel
 
 The anterior temporal lobe is the brain's semantic hub: the place where "what a
 mug is" lives independently of any particular memory of seeing one. Maxim's ATL
-plays the same role in the [bio-inspired cognitive architecture](/systems/overview/).
+plays the same role in the [bio-inspired cognitive architecture](/systems/overview/),
+with one difference: in this implementation it is **name-keyed**, not a
+multimodal hub. Concepts are stored and looked up by name.
 Where the [Hippocampus](/systems/hippocampus/) stores *what happened* — full
 perception → decision → action → outcome cycles — the ATL stores *what things
 mean*: named concepts, their categories and properties, and typed relationships

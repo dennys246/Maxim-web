@@ -59,8 +59,9 @@ surface even when it shares no direct index keys with the query.
 
 "What things mean." The anterior temporal lobe is the brain's semantic hub, where
 concepts are stored independently of the episodes that formed them. Maxim's ATL
-stores `SemanticMemory` objects — concepts with names, definitions, categories,
-properties, and typed relationships to other concepts — stripped of episodic
+is name-keyed rather than a multimodal hub, and stores `SemanticMemory` objects —
+concepts with names, definitions, categories, properties, and typed
+relationships to other concepts — stripped of episodic
 context. It mirrors the Hippocampus architecture (context indexing, associative
 graph, consolidation) but with slower decay (30-day max) and higher stability.
 Concepts are built from promoted episodes plus agent inference.

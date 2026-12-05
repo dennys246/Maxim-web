@@ -1,19 +1,20 @@
 ---
 title: Concept decomposition
-description: The opt-in pre-processor that splits text percepts into noun-phrase concepts before they are encoded into the substrate — why sentence-sized nodes break cross-session and cross-modal recall, what gets extracted, the pluggable strategies, and how to enable it.
+description: The opt-in pre-processor that splits text percepts into noun-phrase concepts before they are encoded into the substrate — why sentence-sized nodes break cross-session recall, what gets extracted, the pluggable strategies, and how to enable it.
 ---
 
-When you hear "I see a blue mug on the table", your brain does not file the sentence. It activates *mug* and *table*, each of which is already tied to other memories, feelings, and motor programs. Maxim's substrate path has the same need: an episode encoded as one sentence-sized node cannot be reached from a bare `"mug"` seen in another session or from a camera frame of a mug. **Concept decomposition** is the text pre-processor in the [bio-inspired cognitive architecture](/systems/overview/) that breaks a text percept into concept-level chunks *before* the [entorhinal cortex](/systems/entorhinal-cortex/) decides whether each one is something the substrate already knows.
+When you hear "I see a blue mug on the table", your brain does not file the sentence. It activates *mug* and *table*, each of which is already tied to other memories, feelings, and motor programs. Maxim's substrate path has the same need: an episode encoded as one sentence-sized node cannot be reached from a bare `"mug"` seen in another session. **Concept decomposition** is the text pre-processor in the [bio-inspired cognitive architecture](/systems/overview/) that breaks a text percept into concept-level chunks *before* the [entorhinal cortex](/systems/entorhinal-cortex/) decides whether each one is something the substrate already knows.
 
 It lives in `src/maxim/similarity/decomposer.py`, beside the encoder it feeds.
 
 ## The problem it solves
 
-Without decomposition the Hippocampus sees sentences as atomic blobs. `"I see a blue mug"` will not reliably pattern-complete against a `"mug"` node from a previous session, so the Hebbian edge from *mug* to the vision embedding of a mug is unreachable from the sentence node — cross-modal retrieval silently fails for naturalistic input. With decomposition, `"blue mug"` is its own substrate node that can bind to vision-mug across episodes.
+Without decomposition the Hippocampus sees sentences as atomic blobs. `"I see a blue mug"` will not reliably pattern-complete against a `"mug"` node from a previous session, so anything attached to *mug* is unreachable from the sentence node. With decomposition, `"blue mug"` is its own text node, which a later `"mug"` can pattern-complete against.
 
-That matters most for three things this site makes claims about:
+Decomposition works inside the text modality. It does not join text to vision or to what the body senses: nothing in the shipped runtime compares a text node with a sensor node (see the engine's [body and word worlds](https://github.com/dennys246/Maxim/blob/main/docs/wiring/body-and-word-worlds.md) page).
 
-- **Cross-modal retrieval** — matching text descriptions to visual memories.
+That matters most for two things this site makes claims about:
+
 - **[Cross-session learning](/research/experiments/cross-session-learning/)** — recognising the same concept described differently in different sessions.
 - **Pain and reward association** — finer-grained targets for valence, so a negative signal attaches to a *rusty sword* node rather than to a whole sentence about picking one up.
 
@@ -34,7 +35,7 @@ Input: "I see a blue mug on the table next to the red plate"
                  and are Hebbian-bound together)
 ```
 
-The key property is that **nothing below the decomposer changes**. EC pattern completion, Hippocampal binding, cross-modal retrieval, NAc reward modulation, persistence — all unchanged. Decomposition is purely additive pre-processing, which is also why it can be switched off without touching anything else.
+The key property is that **nothing below the decomposer changes**. EC pattern completion, Hippocampal binding, NAc reward modulation, persistence — all unchanged. Decomposition is purely additive pre-processing, which is also why it can be switched off without touching anything else.
 
 ### What gets extracted
 
@@ -55,7 +56,7 @@ Each chunk also carries a coarse `relation` label read off the dependency parse 
 
 ### The modality gate
 
-Decomposition applies to **text-modality percepts only**. CLIP embeddings from vision, proprioceptive readings, and SEM affordance labels bypass it at the encoder level — `LinguisticEncoder` only decomposes when a decomposer is wired *and* the modality is `"text"` — so callers never need to check.
+Decomposition applies to **text-modality percepts only**. Sensor readings and `vision`-tagged percepts (which today carry the percept's text, not a vision encoder's output) skip it at the encoder level — `LinguisticEncoder` only decomposes when a decomposer is wired *and* the modality is `"text"` — so callers never need to check. SEM affordance names use their own encoder with the `AffordanceDecompositionStrategy` (below), not the spaCy one.
 
 ## Enabling it
 
@@ -84,7 +85,7 @@ The decomposer is a thin coordinator over a `DecompositionStrategy` protocol —
 | --- | --- |
 | `SpaCyNounChunkStrategy` | Default. Lazy-loads `en_core_web_sm` on first call, thread-safe; strips determiners; labels relations |
 | `IdentityStrategy` | Fallback. Returns the input unchanged as a single chunk — used when spaCy is absent or `enabled=False` |
-| `AffordanceDecompositionStrategy` | Not for prose. Splits underscore-joined SEM affordance identifiers — `fire_breath` → `["fire breath", "fire", "breath"]` — so affordance names get concept nodes too; used by bio-enrichment and the discovery tools |
+| `AffordanceDecompositionStrategy` | Not for prose. Splits underscore-joined SEM affordance identifiers — `fire_breath` → `["fire breath", "fire", "breath"]` — and encodes all three, but a component close to its compound pattern-completes into the compound's node and never forms one of its own, so affordances relate by compound-name similarity only; used by bio-enrichment and the discovery tools |
 
 `ConceptChunk` is a frozen dataclass with `text`, an optional character `span`, a `confidence` (default 1.0), and the optional `relation`; downstream code reads `chunk.text`.
 
@@ -127,6 +128,7 @@ node_ids = encoder.encode_decomposed(
 - **English only.** `en_core_web_sm` is an English model. Other languages need a multilingual model (`xx_ent_wiki_sm`) or per-language selection, neither of which is wired.
 - **Short fragments may over-decompose.** `min_chunk_len` helps; domain-specific input may need a custom strategy.
 - **Relation labels are coarse** and untested for effect — treat them as metadata, not a mechanism with evidence behind it.
+- **No cross-modal result.** The validation record (+63.6 pp concept-level recall) ran at EC threshold 0.70 with text labels standing in for vision, not a vision encoder, and the cross-modal retrieval call it measured has no caller in the shipped runtime; the episode binding it relied on is dormant (see below).
 
 ## Where it sits among the memory systems
 
