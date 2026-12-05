@@ -34,9 +34,10 @@ says it disables for generative sims; the code does not. Pass `--interactive fal
 `--interactive=false` form is not recognised as explicit and falls back to TTY detection) for CI or a
 piped run.
 
-:::note[The standalone `sim>` REPL is not reachable]
-The engine still ships a module with `/new`, `/save`, `/status` and `quit` at a `sim>` prompt, and older
-docs describe it. At 1.1.3 nothing calls it. The commands below are the ones that run.
+:::note[The standalone `sim>` REPL is gone]
+Older docs describe a `sim>` prompt with `/new`, `/save`, `/status` and `quit`. Nothing called it, and 1.3.5
+deletes its module (`maxim.simulation.interactive`, `run_interactive_sim`). The commands below are the ones
+that run.
 :::
 
 ## The display

@@ -93,6 +93,283 @@ maxim --mode exploration
 
 From here, configure your instance with [`maxim config`](/configuration/) and explore the rest of the command surface in the [CLI Reference](/reference/cli/).
 
+## Upgrading to 1.3.5
+
+```bash
+pip install --upgrade pymaxim
+```
+
+1.3.5 makes the agent's gates hold: plan approval, the framing of untrusted text, and an
+offline mode the process enforces. Fewer private words reach the logs and the cloud, and every
+LLM call is now attributed to the agent and role that made it, or recorded as `unattributed`
+when none is bound. It carries no new behavioural claim. Three changes break on purpose and more
+break some callers, so read the breaking changes first. If you are coming from 1.3.3 or earlier,
+read [upgrading to 1.3.4](#upgrading-to-134) as well.
+
+### Breaking changes
+
+Each of these is marked breaking in the
+[changelog](https://github.com/dennys246/Maxim/blob/v1.3.5/CHANGELOG.md), with its migration.
+
+- **`AgentConfig(with_bio_stack=True)` refuses `remembers=False` or `learns=False`**
+  ([#1225](https://github.com/dennys246/Maxim/issues/1225)). The bio stack builds a Hippocampus
+  and a NAc whatever those flags say, so `create_full_agent` used to undo them in silence. The
+  contradiction now raises `maxim.exceptions.AgentConfigContradiction` (a `ValueError`) where the
+  config is built. **Migrate:** drop `with_bio_stack` for a lightweight agent without one of
+  them, or keep both flags `True`.
+- **LLM-calling components need a `role=`, and `run_loop_stack` needs `identity=`**
+  ([#1227](https://github.com/dennys246/Maxim/issues/1227)). These are required keywords:
+  - `role=` (a `maxim.utils.call_identity.CallRole`) on `maxim.agents.MaximAgent`, `ExecAgent`
+    and `LLMWorker`, `simulation.narrator.Narrator`, `simulation.dm_runtime.DMRuntime` and
+    `SpawnSubSimulationTool`;
+  - `role=` on `FearAgent`, `EntityDesigner` and `ToolPainBridge` when an LLM is given, and
+    `fear_role=` on `AgentFactory.create_full_agent` with `fear_llm=`;
+  - `identity=` (the agent id to bind) on `maxim.runtime.bootstrap.run_loop_stack`.
+
+  Calling without them raises `TypeError` (`ValueError` for a blank `identity`). **Migrate:** a
+  standalone agent uses `from maxim.utils.call_identity import CallRole` and passes
+  `role=CallRole.AGENT`; a simulation's agent under test passes `CallRole.AUT`, and its world
+  `CallRole.NARRATOR`.
+- **`MaximAgent(shared_router=)` and `ExecAgent(shared_router=)` are required keywords**
+  ([#1228](https://github.com/dennys246/Maxim/issues/1228)). Every caller states which router
+  the agent's ExecAgent runs on, so none builds a second, private one by default. **`None` used
+  to mean the lazy build; it now means no LLM.** **Migrate:** pass the router you already hold,
+  `None` for an agent with no LLM, or `maxim.agents.exec_agent.BUILD_OWN` to keep the old lazy
+  build from `load_llm_config()`. An agent started with `None` logs one WARNING naming
+  `BUILD_OWN`.
+
+**Also breaking for some callers**, each with its migration in the changelog:
+
+- `maxim.agents.WorkingMemorySet.add` requires `provenance=`, a
+  `maxim.utils.prompt_text.Provenance` (operator, external or internal)
+  ([#1519](https://github.com/dennys246/Maxim/issues/1519)).
+- Maxim no longer reads `./robots.yaml`, `./llm.json` or `./data/util/llm.json` from the launch
+  directory. Move them to `~/.maxim/robots.yaml` and `~/.maxim/config/llm.json`. Maxim logs a
+  warning naming an `llm.json` it ignores
+  ([#1806](https://github.com/dennys246/Maxim/issues/1806) PR 0).
+- `PolicyType.ASK_ORCHESTRATOR` and `ask_orchestrator()` are removed, and
+  `run_agentic_loop(response_policy=)` without `percept_source` is a `TypeError`
+  ([#1736](https://github.com/dennys246/Maxim/issues/1736)). `SimulationAdapter(response_policy=)`
+  is required ([#1185](https://github.com/dennys246/Maxim/issues/1185)).
+- `maxim.simulation.interactive` (`run_interactive_sim`) and
+  `simulation_generator.warm_generator` are deleted
+  ([#1840](https://github.com/dennys246/Maxim/issues/1840)).
+- `hardware.load_robots_config` and `RobotsConfig.from_yaml` raise `RobotsConfigError` on a
+  broken file, where they returned an empty config
+  ([#1806](https://github.com/dennys246/Maxim/issues/1806) PR 0).
+- `BenchmarkRunner.write_paper` returns `(path, cause)`
+  ([#1680](https://github.com/dennys246/Maxim/issues/1680)).
+- Setting only `MAXIM_ROBOT_NAME` no longer enters the robot runtime, and `--rob`/`--robo` are
+  ambiguous abbreviations ([#1806](https://github.com/dennys246/Maxim/issues/1806) PR 0).
+- Once robots.yaml pins any robot, a run that would land on an unpinned one (`--robot`,
+  `$MAXIM_ROBOT_NAME`, or no name) is refused with exit 2; add `--unpinned` to run it anyway. A
+  failed connect of a robot chosen by `--device`/`$MAXIM_DEVICE`, or of any robot once
+  robots.yaml pins one (even with `--unpinned`), ends the run instead of running headless
+  ([#1806](https://github.com/dennys246/Maxim/issues/1806) PR 1c).
+- A failed mid-stream read through `maxim.utils.http.stream_post` raises Maxim's typed
+  `HTTPError` subclasses instead of a raw `httpx.HTTPError`
+  ([#1902](https://github.com/dennys246/Maxim/issues/1902)).
+- `safe_agent_name` moved from `maxim.runtime.tool_dispatch` to `maxim.runtime.loop_state`, and
+  `bounded_words` and `RECALLED_WORDS_MAX_CHARS` from `maxim.memory.text` to
+  `maxim.utils.prompt_text` ([#1352](https://github.com/dennys246/Maxim/issues/1352)).
+- An existing version 1 semantic embedding file is refused and the cache starts empty
+  ([#1685](https://github.com/dennys246/Maxim/issues/1685)). Running 1.3.4 or older on the same
+  state directory afterwards empties the cache again. Semantic similarity is off by default.
+- An llm.json routing config that cannot be applied as written (`tiers` or `functions`)
+  refuses the run at start (exit 2). Check yours with `maxim doctor`
+  ([#1601](https://github.com/dennys246/Maxim/issues/1601)).
+- **An explicit llm.json provider entry no longer inherits the active profile's `base_url`,
+  `api_key_env` or `api_key`.** One that relied on that needs its own `api_key_env` or
+  `api_key`; without one it is refused with a missing-key warning
+  ([GHSA-rjg9-f5r9-7x7p](https://github.com/dennys246/Maxim/security/advisories/GHSA-rjg9-f5r9-7x7p)).
+- **`maxim serve` no longer prints the console token when its output is redirected**; use
+  `maxim serve --show-token` ([details](/reference/cli/#console-server)).
+
+### Security
+
+**Four security advisories are fixed in 1.3.5.** They affect pymaxim 1.3.4 and earlier.
+Upgrade, then read each advisory for what to do:
+
+- [GHSA-vqv5-8452-qvm5](https://github.com/dennys246/Maxim/security/advisories/GHSA-vqv5-8452-qvm5): under `strict` (the default) and `standard` redaction, the current percept's heard
+  speech and typed input, and some learned-experience tool results, still reached a cloud
+  provider.
+- [GHSA-6q46-55c7-j3qr](https://github.com/dennys246/Maxim/security/advisories/GHSA-6q46-55c7-j3qr): the leader proxy's handling of the request target and body framing let a client
+  steer the upstream request.
+- [GHSA-rjg9-f5r9-7x7p](https://github.com/dennys246/Maxim/security/advisories/GHSA-rjg9-f5r9-7x7p): a provider whose configured `base_url` was blocked fell back to `OPENAI_BASE_URL`
+  or api.openai.com with its own key, `--cloud-fallback` sent other cloud providers' keys to
+  api.openai.com, and an explicit provider entry could inherit another provider's endpoint or key.
+- [GHSA-rm3x-grr2-hfff](https://github.com/dennys246/Maxim/security/advisories/GHSA-rm3x-grr2-hfff): a lane's remote API key (the leader key, in a peer setup) could be written to logs,
+  a doctor row and `maxim config` output, and the console token to a log through the `maxim serve`
+  startup banner.
+
+**Rotate what may have leaked:**
+
+- **The key your remote lane uses**, if a host ran 1.3.4 or earlier with a remote lane. For the
+  leader key: `maxim tunnel key rotate` on the leader and restart it, then
+  `maxim peer key set <new key>` on each peer.
+- **The console token** (`maxim serve --rotate-token`), if `maxim serve` ran with its output
+  going to a log file or a system journal.
+- **On a Reachy Mini**, also clear the robot's journal after upgrading (the
+  [GHSA-rm3x](https://github.com/dennys246/Maxim/security/advisories/GHSA-rm3x-grr2-hfff)
+  advisory gives the steps).
+
+Read the Security section of the
+[changelog](https://github.com/dennys246/Maxim/blob/v1.3.5/CHANGELOG.md) first. In short:
+
+- **A refusal is no longer read as a "yes".** The plan-approval parser approved "stop, don't run
+  it" and "not ok". Plan approval, action confirmation and the timeout-retry prompt now share one
+  reader: only a whole `yes`, `y` or `approve` approves
+  ([#1185](https://github.com/dennys246/Maxim/issues/1185)). A simulation adapter no longer
+  answers "yes" on its own ([#1723](https://github.com/dennys246/Maxim/issues/1723)).
+- **Stored outside text reaches a prompt only inside an untrusted-content frame**, and a live
+  voice request is labelled on its first prompt as heard from an unverified speaker
+  ([#1519](https://github.com/dennys246/Maxim/issues/1519)). Invisible format characters in
+  tool output are shown as `<U+XXXX>`.
+- **The semantic embedding file loads with pickle off**
+  ([#1685](https://github.com/dennys246/Maxim/issues/1685)).
+- **Private tool output and model replies no longer reach `MAXIM_LOG_FILE`, stdout or the
+  leader's `/v1/debug/logs` as text** ([#1751](https://github.com/dennys246/Maxim/issues/1751),
+  [#1775](https://github.com/dennys246/Maxim/issues/1775)). A simulation's own records still keep
+  them.
+- **URLs in logs, errors and network replies have their credentials, private paths and query
+  keys removed** ([#1801](https://github.com/dennys246/Maxim/issues/1801)). The Console chat
+  keeps links whole.
+- **Strict cloud redaction covers every private section of the standalone exec prompt**
+  ([#1752](https://github.com/dennys246/Maxim/issues/1752)).
+- **Agent file tools can no longer rewrite Maxim's own control-plane files**, and Maxim no
+  longer reads an `llm.json` from the directory it was started from
+  ([#1806](https://github.com/dennys246/Maxim/issues/1806) PR 0). `edit_file` now needs the same
+  approval as `write_file`. The per-mode write limits are still not enforced by the file tools
+  ([#1811](https://github.com/dennys246/Maxim/issues/1811), open).
+- **No file write can add an invisible character that was not there.** `write_file` saves
+  right-to-left marks, zero-width joiners and soft hyphens as visible `<U+XXXX>` text. Real
+  right-to-left or joiner text must come from the text an `edit_file` replaces, or be written
+  through `bash`.
+
+### Other changes you may notice
+
+- **If FastAPI requests answer 500 after a fresh install:** `opentelemetry-api` 1.46.0 breaks
+  FastAPI 0.165's telemetry, and 1.3.5's `console`, `llm-server` and `comms` extras exclude that
+  version. An existing install holding it can run `pip install -U opentelemetry-api`.
+- Plan and confirmation prompts take only a whole yes-or-no word (`yes`, `y`, `approve`; `no`,
+  `n`, `reject`, `cancel`, `stop`). "ok", "sure" and "go ahead" ask again.
+- A headless run at the PLANNING autonomy level now executes allow-listed tools and refuses
+  anything that needs a person. The default supervision policy's confidence floor is 0.7 (was
+  0.8). This loosens the default for `maxim.api` and the Console.
+- A sim report's action totals leave out the markers the loop makes for itself, so they are not
+  comparable with earlier reports. `actions.jsonl` stays complete.
+- If you parse logs: `cloud_audit.jsonl`'s `agent` field is now the agent id, and an unbound
+  action's `agent_id` is `"unattributed"` instead of `null`
+  ([#1227](https://github.com/dennys246/Maxim/issues/1227)).
+- A `config.json` that cannot be parsed refuses startup.
+- A `robots.yaml` key Maxim does not know, a duplicate key, or a quoted `primary:` is now an
+  error.
+- pymaxim allows rich 14 and 15 ([#1768](https://github.com/dennys246/Maxim/issues/1768)).
+
+### The gates
+
+- **A "yes" at the plan prompt runs the plan, exactly once.** Before, an approval never
+  executed anything in production. The prompt shows the tool and parameters that will run
+  ([#1185](https://github.com/dennys246/Maxim/issues/1185)).
+- **A simulation's response policy now answers its gating prompts**, where the adapter's own
+  default "yes" used to ([#1185](https://github.com/dennys246/Maxim/issues/1185)).
+- **A run nobody can answer retries an LLM timeout twice, then ends the turn.** This covers
+  headless runs (`interactive=False`) and the Console. Before, they parked a timeout and never
+  retried. The timeout prompt no longer accepts "skip"
+  ([#1185](https://github.com/dennys246/Maxim/issues/1185)).
+- **A model that keeps naming a refused tool no longer loops**: it re-plans at most twice in a
+  row, then the turn ends ([#1549](https://github.com/dennys246/Maxim/issues/1549),
+  [#1550](https://github.com/dennys246/Maxim/issues/1550),
+  [#1845](https://github.com/dennys246/Maxim/issues/1845)).
+- **The loop now tells a goal what happened to its tool call**, so the call is no longer
+  proposed again on every pass ([#1414](https://github.com/dennys246/Maxim/issues/1414)).
+
+### Offline
+
+- **`llm.offline`: an offline mode enforced in the process** (config format 1.5). Set it with
+  `maxim config set llm.offline true`. The router runs in-process lanes only, and a cloud, peer
+  or loopback-server lane refuses by name with `OfflineRefusal`. Each path that would fetch or
+  spawn (docker, web search, weight and voice downloads, SMS) refuses first
+  ([#1315](https://github.com/dennys246/Maxim/issues/1315) items 10a and 10b).
+- **A profile you chose is never swapped offline**: a missing one is refused by name. An
+  offline run's `report.json` says what it could not do.
+- **`llm.offline` works on macOS and Linux only.** On Windows it refuses to start. Native-code
+  network clients are refused at their call sites, not by the latch.
+
+### Routing and identity
+
+- **llm.json `tiers` now apply**, and a routing config that cannot be applied as written refuses
+  the run at start (exit 2) ([#1601](https://github.com/dennys246/Maxim/issues/1601)).
+- **A two-model run (`--aut-model`) runs the agent under test on the AUT's own model**, and
+  refuses when that router cannot be built. The sim report's cost now counts both models
+  ([#1228](https://github.com/dennys246/Maxim/issues/1228)).
+- **Every LLM call is attributed to the agent and role that made it**, or recorded as
+  `unattributed` when none is bound ([#1227](https://github.com/dennys246/Maxim/issues/1227)).
+- **`maxim peer connect --cloud` no longer fails as an unknown option.** It records that the URL
+  is public-facing; nothing routes on it
+  ([#1780](https://github.com/dennys246/Maxim/issues/1780)).
+
+### Robots
+
+- **`robots.yaml` is strict and typed.** A broken file stops a robot run instead of running
+  headless, and a networked entry can no longer ask for this machine's camera
+  ([#1806](https://github.com/dennys246/Maxim/issues/1806)).
+- **A `hardware_id:` pin is verified on connect**: an entry that pins one connects only to that
+  robot. Nothing writes `hardware_id:` yet.
+- **Choose a robot by name, experimental.** `maxim --device <name>`, or `$MAXIM_DEVICE`,
+  connects exactly one robots.yaml entry or refuses before dialling anything; an unpinned entry
+  needs `--unpinned` with it (and since nothing writes `hardware_id:` yet, that is every entry
+  today).
+- **Stopping mid-reply no longer gets the app killed.** A call to the leader or a peer drops its
+  connection within about a quarter of a second when the app is stopped, instead of the app
+  being killed at the robot app host's 20-second grace
+  ([#1902](https://github.com/dennys246/Maxim/issues/1902)).
+
+### Memory
+
+- **Sleep no longer deletes a record of what a person said without compressing it first**
+  ([#1710](https://github.com/dennys246/Maxim/issues/1710)).
+- **Embedding saves are atomic** ([#1531](https://github.com/dennys246/Maxim/issues/1531)), and
+  saved id indexes no longer follow `PYTHONHASHSEED`
+  ([#1789](https://github.com/dennys246/Maxim/issues/1789)).
+- **`maxim.run(learning=True)` recalls memories into its prompt**
+  ([#1844](https://github.com/dennys246/Maxim/issues/1844)).
+
+### The Console
+
+- **The wheel bundles the maxim-pulse Console v0.4.4** (commit `9af8a57`; contract 0.6.0),
+  unchanged from 1.3.4.
+
+### Known open defects
+
+1.3.5 ships these under committed owner exceptions, each with the change that fixes it. All but
+#1788 are due by the 1.3.6 cut.
+
+- **Silent-wrong:** a tool's duration never reaches NAc, so no energy cost is booked
+  ([#1788](https://github.com/dennys246/Maxim/issues/1788)); an adopted agent's tool lease is
+  left unrestored when a run stops, or restored under a live loop
+  ([#1866](https://github.com/dennys246/Maxim/issues/1866)); the per-mode write limits are not
+  enforced by the file tools ([#1811](https://github.com/dennys246/Maxim/issues/1811)); a sim's
+  imagined links reach disk at full strength on the persistent-agent path
+  ([#1867](https://github.com/dennys246/Maxim/issues/1867)).
+- **Security:** `maxim.run()` can write anywhere under the working directory, and prefetch
+  reads it outside the tool registry ([#1342](https://github.com/dennys246/Maxim/issues/1342));
+  a local llama-cpp-server lets any keyed request cut short another client's stream
+  ([#1609](https://github.com/dennys246/Maxim/issues/1609)); a leader's llama-cpp-server holds
+  its own local key, not the mesh key ([#1632](https://github.com/dennys246/Maxim/issues/1632));
+  a room-mic wake-word turn can run effects without typed confirmation
+  ([#1729](https://github.com/dennys246/Maxim/issues/1729)); framing and cloud redaction use two
+  different rules for where a prompt section starts
+  ([#1753](https://github.com/dennys246/Maxim/issues/1753)); the device registry, from PR 1d on
+  ([#1806](https://github.com/dennys246/Maxim/issues/1806)); response and whisper config are
+  still read from the launch directory
+  ([#1825](https://github.com/dennys246/Maxim/issues/1825)).
+
+The engine's
+[1.3.5 release notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.5)
+and [changelog](https://github.com/dennys246/Maxim/blob/v1.3.5/CHANGELOG.md) have the complete
+list.
+
 ## Upgrading to 1.3.4
 
 ```bash
@@ -240,7 +517,7 @@ identity instead of by their text. Read the Security section of the
 
 - `maxim.advisor`, an observer that judges a batch of events and proposes but cannot act;
   every tool declares what it can cause; and every executor takes a required `ToolPolicy`
-  ([above](#breaking-changes); [#1315](https://github.com/dennys246/Maxim/issues/1315)).
+  ([above](#breaking-changes-1); [#1315](https://github.com/dennys246/Maxim/issues/1315)).
 - **The gate is not complete.** The offline latch (`MAXIM_OFFLINE`) ships but is not yet safe
   for operators (`MAXIM_OFFLINE=1 maxim doctor` crashes), and this release has no
   `llm.offline` mode.
