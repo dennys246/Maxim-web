@@ -393,7 +393,7 @@ All voice commands begin with the wake word *"Maxim"*:
 | "Maxim passive" / "active" | Switch operational mode ("Maxim singularity" is refused since 1.3.1: any audio in the room could say it) |
 | "Maxim shutdown" | Clean shutdown |
 
-See the [Operating Modes](/concepts/operating-modes/#switching-modes-at-runtime) page for the full list. Custom voice commands can be added in `~/.maxim/util/phrase_responses.json`.
+See the [Operating Modes](/concepts/operating-modes/#switching-modes-at-runtime) page for the full list. Custom voice commands go in `phrase_responses.json`, which 1.3.5 reads from `$MAXIM_PHRASE_RESPONSES` or the launch directory, not from `~/.maxim/` ([where config files are read](/configuration/#configuration-files)).
 
 ## Keyboard Controls
 
