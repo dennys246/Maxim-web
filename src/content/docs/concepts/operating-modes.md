@@ -219,7 +219,7 @@ does not:
 - **The honest limit in 1.3.1: passive → active was not gated**
   ([#924](https://github.com/dennys246/Maxim/issues/924); the agent's side is closed in
   1.3.2, [below](#since-132-capability-goes-down-not-up)). Active mode runs shell
-  and sandbox tools under approval, and a non-interactive run answers every
+  and sandbox tools under approval, and a non-interactive run answered every
   confirmation "yes", so an unattended passive agent could switch itself to active and
   act. #924 closed the agent's side in 1.3.2. Since 1.3.5 a non-interactive run's own "yes" is
   a machine approval, not a person's ([#1185](https://github.com/dennys246/Maxim/issues/1185)):

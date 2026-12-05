@@ -263,7 +263,7 @@ maxim serve --dump-openapi [PATH]            # write the OpenAPI schema and exit
   start, when its output is a terminal, the server prints a one-time sign-in URL of the form
   `http://127.0.0.1:8765/#token=…`; open it once and that browser is signed in. Since 1.3.5 a
   redirected output (a log, the Reachy app runner's journal) gets no
-  token, only where to read it: `maxim serve --show-token` in a terminal, or
+  token, only where to read it: `maxim serve --show-token`, or
   `~/.config/maxim/console_token`. Through 1.3.4 the banner printed the token there too
   ([GHSA-rm3x-grr2-hfff](https://github.com/dennys246/Maxim/security/advisories/GHSA-rm3x-grr2-hfff));
   if `maxim serve` ran with its output going to a log, rotate the token with `--rotate-token`.
@@ -308,7 +308,7 @@ maxim serve --dump-openapi [PATH]            # write the OpenAPI schema and exit
   1.3.4 bundles v0.4.4 (commit `9af8a57`), with the API contract unchanged at 0.6.0, and 1.3.5
   bundles the same v0.4.4, unchanged. Since 1.3.3
   the build refuses any bundle but the pinned, newest pulse release. Typed payloads (contract
-  0.7.0) did not come in 1.3.4; they wait for a pulse release built for 0.7.0. `--ui-dist` still points the server at a bundle you built yourself.
+  0.7.0) did not come in 1.3.4 or 1.3.5; they wait for a pulse release built for 0.7.0. `--ui-dist` still points the server at a bundle you built yourself.
 - **The live stream works from a clean install since 1.3.3.** `pymaxim[console]` now installs
   `websockets`, so `/ws` (the activity and thinking panels, live health, turn status) upgrades.
   In 1.3.2 the extra installed none, and `/ws` answered 404.

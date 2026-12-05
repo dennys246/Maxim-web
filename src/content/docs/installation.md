@@ -136,7 +136,9 @@ Each of these is marked breaking in the
   to mean the lazy build; it now means no LLM.** **Migrate:** pass the router you already hold,
   `None` for an agent with no LLM, or `maxim.agents.exec_agent.BUILD_OWN` to keep the old lazy
   build from `load_llm_config()`. An agent started with `None` logs one WARNING naming
-  `BUILD_OWN`.
+  `BUILD_OWN`. An `agent_profiles.exec_agent` override applies only to that lazy build: a
+  handed-in router bypasses it, and a WARNING says so once when they differ. `maxim.run()`'s
+  agent and the Console's talk agent now use their own run's router.
 
 **Also breaking for some callers**, each with its migration in the changelog:
 
@@ -172,7 +174,8 @@ Each of these is marked breaking in the
 - `safe_agent_name` moved from `maxim.runtime.tool_dispatch` to `maxim.runtime.loop_state`, and
   `bounded_words` and `RECALLED_WORDS_MAX_CHARS` from `maxim.memory.text` to
   `maxim.utils.prompt_text` ([#1352](https://github.com/dennys246/Maxim/issues/1352)).
-- An existing version 1 semantic embedding file is refused and the cache starts empty
+- An existing version 1 semantic embedding file is refused and the cache starts empty: memories
+  captured before then drop out of semantic search, because nothing re-embeds them
   ([#1685](https://github.com/dennys246/Maxim/issues/1685)). Running 1.3.4 or older on the same
   state directory afterwards empties the cache again. Semantic similarity is off by default.
 - An llm.json routing config that cannot be applied as written (`tiers` or `functions`)
