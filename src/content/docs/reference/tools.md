@@ -150,7 +150,7 @@ Read-only queries into the agent's own biological subsystems. None modifies agen
 | `EnergyStatusTool` (`energy_status`) | Computational resource use — recent + lifetime tokens, inference cost, avg energy/event | `window_seconds` |
 | `ConceptQueryTool` (`concept_query`) | Search the ATL semantic KB; explore typed relations (IS_A, PART_OF, CAUSES, EXECUTES_WITH, ALIAS_OF) | `name`, `category`, `concept_id`, `relationship_type`, `limit` |
 | `SceneSummaryTool` (`scene_summary`) | Salient objects, gaze focus, dwell time, next attention target | `top_n`, `include_attention` — vision-only, not headless |
-| `SimilaritySearchTool` (`similarity_search`) | Find similar past situations via the EC (multi-modal LSH nearest-neighbor) | `tool_name`, `memory_id`, `context`, `limit` |
+| `SimilaritySearchTool` (`similarity_search`) | Find similar past situations via the EC (nearest-neighbor over situation signatures: structural, temporal and semantic features, not across sensory modalities; LSH-structured, but a single-bucket scan as shipped, D51) | `tool_name`, `memory_id`, `context`, `limit` |
 | `SystemStatsTool` (`system_stats`) | One-shot health summary across all bio subsystems | none |
 
 ### Scene / SEM / entity (Adventure Architect)

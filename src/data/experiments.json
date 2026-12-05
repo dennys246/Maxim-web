@@ -1010,7 +1010,7 @@
       "status": "earned",
       "line": "foundations",
       "headline": false,
-      "finding": "Concept decomposition yields a +63.6 pp improvement in concept-level cross-modal recall."
+      "finding": "+63.6 pp in concept-level cross-modal retrieval, with label-text embeddings standing in for vision, at EC threshold 0.70. Neither that call nor its episode binding is live in the shipped runtime."
     },
     {
       "slug": "p4-clip-calibration",
@@ -1094,7 +1094,7 @@
       "phase": "P4",
       "line": "foundations",
       "headline": false,
-      "finding": "Cross-modal binding plumbing is shipped end to end."
+      "finding": "A mechanism proof of concept on synthetic embeddings. The cross-modal retrieval call it added has no caller in the shipped runtime, and Stage 2 with real vision embeddings was deferred."
     },
     {
       "slug": "p4-stage2-v2-post-mortem",

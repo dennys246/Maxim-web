@@ -430,13 +430,16 @@ update, on every percept the agent receives:
 6. **Register.** A validated spec is registered as an **ephemeral component**
    with `provenance: "imagined"`, added to the `ComponentIndex` under its
    synonyms, and placed in the entity map as an observe-only scene entity. Its
-   affordance names are decomposed into concepts (`fire_breath` → *fire*,
-   *breath*) and encoded through the EC → ATL →
-   [NAc](/systems/nucleus-accumbens/) substrate, which is what a shared *fire*
-   node across two entities would be built on. The cross-entity reward transfer
-   itself is a design goal, not a measured result — the nearest evidence measures
-   *sentence* decomposition for cross-modal recall, and the behavioural-transfer
-   claim is explicitly withheld in the engine's own ledger.
+   affordance names are encoded through the EC → ATL →
+   [NAc](/systems/nucleus-accumbens/) substrate **by name**. `fire_breath` is
+   split into *fire breath*, *fire* and *breath*, but a component that is close
+   to its compound never forms a node of its own, so no shared *fire* node joins
+   two entities. In the engine's measurements, affordances relate only by how
+   similar their compound names are: *flame jet* lands on a *fire breath* node, and a shared word such as
+   *jet* can link unrelated affordances. No behavioural transfer between
+   entities was ever measured; the engine dropped that ledger row (T1-5) on
+   2026-10-08. See the engine's
+   [body and word worlds](https://github.com/dennys246/Maxim/blob/main/docs/wiring/body-and-word-worlds.md) page, §5.
 
 ### Scene manifests: imagination before turn one
 

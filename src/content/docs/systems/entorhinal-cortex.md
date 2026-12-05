@@ -5,8 +5,11 @@ description: The EC is Maxim's similarity and indexing gateway — it turns perc
 
 Maxim is a bio-inspired cognitive architecture, and the Entorhinal Cortex (EC)
 occupies the position its namesake does: everything on its way into or out of
-episodic memory passes through it. In the repo's own summary table the EC is
-"multi-modal similarity routing with Phase 4 neural embeddings." It stores
+episodic memory passes through it. It routes by similarity **within each
+modality**: text (and `vision`-tagged percepts, which carry text today) is
+compared in a language embedding (768-d with sentence-transformers), and each
+sensor channel in its own 384-d space. Nothing in the shipped runtime compares
+a text node with a sensor node. It stores
 nothing durable about *what happened* — that is the
 [Hippocampus](/systems/hippocampus/) — and nothing about *what things mean* —
 that is the [ATL](/systems/anterior-temporal-lobe/). What it owns is the
@@ -251,7 +254,7 @@ re-dispositioned.
 **Decomposition** sits above the encoder. Rather than encoding a whole sentence
 as one opaque node, `ConceptDecomposer` (`maxim/similarity/decomposer.py`)
 splits it into concept-level chunks first, so that `"blue mug"` can
-pattern-complete against a `mug` node from another session or a camera frame:
+pattern-complete against a `mug` node from another session:
 
 ```
 Input: "I see a blue mug on the table next to the red plate"
@@ -292,11 +295,12 @@ The EC is a hub spoke, not an endpoint. Direction matters:
   query `percept_index`; `AssociationIndex.find_similar()` queries
   `context_index`. Semantic queries return `(memory_id, similarity)` pairs the
   Hippocampus then resolves to records. See [Hippocampus](/systems/hippocampus/).
-- **EC → ATL (grounding).** The substrate encoder's complete-or-separate
+- **EC → ATL (concept identity).** The substrate encoder's complete-or-separate
   decision is what keeps concept identity stable across sessions and phrasings,
   and ATL's `SemanticMemory` records carry an `embedding_text` field described
-  as "text used for EC similarity matching." Without EC, ATL would have to match
-  concepts by string.
+  as "text used for EC similarity matching." The ATL itself is keyed by name:
+  the prompt annotators look a concept up by its exact name, so a paraphrase
+  the EC merged under another node's name is invisible to them.
 - **EC ↔ NAc.** `LinguisticEncoder` is constructed with `ec`, `atl`, and `nac`.
   With decomposition on, valence annotation lands on individual concept nodes —
   the negative signal attaches to a *rusty sword* node rather than tagging a
