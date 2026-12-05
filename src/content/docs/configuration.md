@@ -7,21 +7,24 @@ This page covers where Maxim keeps its configuration and data, and how to change
 
 ## Configuration Files
 
-All configuration lives in `~/.maxim/` (override with `$MAXIM_DATA_HOME`):
+Most configuration lives in `~/.maxim/` (override with `$MAXIM_DATA_HOME`). The voice and
+keyboard response files are the exception: they are read from the directory Maxim was started
+in. Each file is read from the first place in its list that has it:
 
-| File | Purpose |
-| --- | --- |
-| `config/llm.json` | LLM model selection, quantization, per-mode response sizing |
-| `robots.yaml` | Robot connection settings (type, name, timeout) |
-| `phrase_responses.json` | Voice command mappings ("Maxim sleep" → sleep mode) |
-| `key_responses.json` | Keyboard shortcut bindings |
-| `whisper.json` | Audio transcription settings (model size, compute type) |
+| File | Purpose | Read from (pymaxim 1.3.5) |
+| --- | --- | --- |
+| `llm.json` | LLM model selection, quantization, per-mode response sizing | `~/.maxim/config/llm.json` |
+| `robots.yaml` | Robot connection settings (type, name, timeout) | `~/.maxim/robots.yaml` |
+| `whisper.json` | Audio transcription settings (model size, compute type) | `$MAXIM_WHISPER_CONFIG`, then `~/.maxim/util/whisper.json`, then `./whisper.json` |
+| `phrase_responses.json` | Voice command mappings ("Maxim sleep" → sleep mode) | `$MAXIM_PHRASE_RESPONSES`, then `./data/util/phrase_responses.json`, then `./phrase_responses.json` |
+| `key_responses.json` | Keyboard shortcut bindings | `$MAXIM_KEY_RESPONSES`, then `./data/util/key_responses.json`, then `./key_responses.json` |
 
-Since 1.3.5 Maxim no longer reads `./robots.yaml`, `./llm.json` or `./data/util/llm.json` from
-the directory it was started in: keep them at `~/.maxim/robots.yaml` and
-`~/.maxim/config/llm.json`. Maxim logs a warning naming an `llm.json` it ignores. Response and
-whisper config are still read from the launch directory
-([#1825](https://github.com/dennys246/Maxim/issues/1825), open).
+`./` is the directory Maxim was started in. Since 1.3.5 Maxim no longer reads `./robots.yaml`,
+`./llm.json` or `./data/util/llm.json` from there, and logs a warning naming an `llm.json` it
+ignores. The response files have no `~/.maxim/` location yet, and `whisper.json` still falls
+back to `./whisper.json`: a file planted in the launch directory can change them
+([#1825](https://github.com/dennys246/Maxim/issues/1825), open). To keep a response file out of
+the launch directory, point the environment variable at it.
 
 ## Where Data Lives
 
