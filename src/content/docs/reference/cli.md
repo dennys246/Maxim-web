@@ -41,7 +41,8 @@ Agentic mode
 Multi-LLM & Cloud
 
 --cloud-fallback MODEL       Cloud fallback on large tier (e.g., claude-sonnet)
---cloud-lane TIER MODEL      Assign cloud model to a tier (e.g., small claude-haiku)
+--cloud-lane large MODEL     Serve the large lane from a cloud model (e.g., large claude-haiku)
+                             Only 'large' is accepted since 1.3.6; medium or small refuses the run (exit 2)
 --cloud-budget DOLLARS       Max session cost for cloud providers (default: $5)
 --aut-model MODEL            Separate LLM for agent-under-test (dual-LLM mode)
 
@@ -244,6 +245,21 @@ maxim hive contribute bundle.zip --to <name> [--api-key <key>]
 The registry lives at `~/.config/maxim/hive.json` (name → URL, Queen public keys,
 subscribed domains). It holds no secrets: Queen keys are public verification anchors.
 
+## Device registry (experimental)
+
+1.3.6 ships the device registry ([#1806](https://github.com/dennys246/Maxim/issues/1806)) as
+**experimental**: the `maxim.devices` library, and these commands over the entries in the
+`robots.yaml` in your data home (`~/.maxim/` by default):
+
+```bash
+maxim device list | show | check | add | repin | rename | forget
+maxim connect <name>     # not `maxim peer connect`, which joins a leader
+```
+
+`robots.yaml` has a locked writer that refuses a broken or newer file. A pinned robot remembers the
+address its identity was last verified at and tries it when its configured host does not answer.
+`maxim device --help` and `maxim connect --help` describe each command.
+
 ## Console server
 
 `maxim serve` runs the local Console backend that the
@@ -306,9 +322,9 @@ maxim serve --dump-openapi [PATH]            # write the OpenAPI schema and exit
   warning and the banner are gone. The API surface was never affected by the
   mismatch. 1.3.2 vendored maxim-pulse v0.4.0 and 1.3.3 bundled v0.4.2 (commit `bcd0d1e`).
   1.3.4 bundles v0.4.4 (commit `9af8a57`), with the API contract unchanged at 0.6.0, and 1.3.5
-  bundles the same v0.4.4, unchanged. Since 1.3.3
+  and 1.3.6 bundle the same v0.4.4, unchanged. Since 1.3.3
   the build refuses any bundle but the pinned, newest pulse release. Typed payloads (contract
-  0.7.0) did not come in 1.3.4 or 1.3.5; they wait for a pulse release built for 0.7.0. `--ui-dist` still points the server at a bundle you built yourself.
+  0.7.0) did not come in 1.3.4, 1.3.5 or 1.3.6; they wait for a pulse release built for 0.7.0. `--ui-dist` still points the server at a bundle you built yourself.
 - **The live stream works from a clean install since 1.3.3.** `pymaxim[console]` now installs
   `websockets`, so `/ws` (the activity and thinking panels, live health, turn status) upgrades.
   In 1.3.2 the extra installed none, and `/ws` answered 404.
@@ -393,7 +409,7 @@ All voice commands begin with the wake word *"Maxim"*:
 | "Maxim passive" / "active" | Switch operational mode ("Maxim singularity" is refused since 1.3.1: any audio in the room could say it) |
 | "Maxim shutdown" | Clean shutdown |
 
-See the [Operating Modes](/concepts/operating-modes/#switching-modes-at-runtime) page for the full list. Custom voice commands go in `phrase_responses.json`, which 1.3.5 reads from `$MAXIM_PHRASE_RESPONSES` or the launch directory, not from `~/.maxim/` ([where config files are read](/configuration/#configuration-files)).
+See the [Operating Modes](/concepts/operating-modes/#switching-modes-at-runtime) page for the full list. Custom voice commands go in `phrase_responses.json`, which 1.3.6 reads from `$MAXIM_PHRASE_RESPONSES` or the launch directory, not from `~/.maxim/` ([where config files are read](/configuration/#configuration-files)).
 
 ## Keyboard Controls
 

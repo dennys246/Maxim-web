@@ -126,6 +126,14 @@ claim on the language-model path can be earned. Stage B4 re-runs Exp 37 with its
 1.4. The full plan is
 [`baseline_floors.md`](https://github.com/dennys246/Maxim/blob/main/docs/plans/baseline_floors.md).
 
+**Re-running these rows after 1.3.6.** 1.3.6 moves no status: Exp 60, 61 and 62 (ledger rows T1-13,
+T1-14 and T1-15) stay partial. Experiment runs shift in 1.3.6, though. Prompts change for non-clean
+sims and any run with a transcript (the origin labels), and every `scripts/survival_world/*` run now
+gets the enrichment pipeline and thought gate
+([#1858](https://github.com/dennys246/Maxim/issues/1858)), which the Exp 60, 61 and 62 runs were
+measured without. A re-run of those rows checks out the commit before #1858; a run on these paths is
+a new measurement.
+
 ## The claims
 
 ### A taught want transfers between independent agents
@@ -449,7 +457,10 @@ pre-registration merge. One ladder on live Minecraft, 4 rungs × 3 conditions ×
 **Stale since 2026-10-02; partial before that.** A change to how the agent's prompt is built
 fired this row's re-run trigger, and the re-run has not happened, so the row carries no
 current claim. 1.3.2, 1.3.3, 1.3.4 and 1.3.5 each shipped with the row stale under a recorded
-owner exception that covers that one release (for 1.3.5, `release-1.3.5-T1-2`). Its re-run is a new
+owner exception that covers that one release (for 1.3.5, `release-1.3.5-T1-2`). 1.3.6 ships it
+stale under `release-1.3.6-T1-2`, the first clause under the owner's standing rule for 1.3.x
+patches: until 1.4.0, a patch that moves no ledger row and makes no new behavioural claim may ship
+with T1-2 stale, as long as the README, this site and the release notes all show it stale. Its re-run is a new
 dose-response experiment, with the language-model floors beside it, Stage B4 of the
 [baseline floors plan](https://github.com/dennys246/Maxim/blob/main/docs/plans/baseline_floors.md),
 planned before 1.4.0; 1.4.0 waits for it.

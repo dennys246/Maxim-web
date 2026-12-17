@@ -34,6 +34,21 @@ says it disables for generative sims; the code does not. Pass `--interactive fal
 `--interactive=false` form is not recognised as explicit and falls back to TTY detection) for CI or a
 piped run.
 
+:::caution[Since 1.3.6, a prompt nobody can answer is refused]
+With interactive mode off, a critical prompt (a plan approval or a safety decision) that gets no
+answer is **refused** outside a clean simulation, instead of approved by machine
+([#1944](https://github.com/dennys246/Maxim/issues/1944)). The plan-approval prompt, a PLANNING
+proposal and a SUPERVISED confirmation all follow that rule. Where a default is used because no one
+answered, the tool now says so. In a clean simulation, and with interactive mode on, nothing changes.
+`--interactive false` scripted scenarios, the Minecraft harness and headless PLANNING runs now refuse
+plans they used to approve. With `--interactive false`, Maxim never reads stdin for a prompt, and text a
+person types into a running sim is bound to that person.
+
+A voice turn can no longer run anything above the voice ceiling without a typed "yes"
+([#1729](https://github.com/dennys246/Maxim/issues/1729)): single bounded motions and speech still
+run; anything else needs a typed "yes".
+:::
+
 :::note[The standalone `sim>` REPL is gone]
 Older docs describe a `sim>` prompt with `/new`, `/save`, `/status` and `quit`. Nothing called it, and 1.3.5
 deletes its module (`maxim.simulation.interactive`, `run_interactive_sim`). The commands below are the ones
@@ -67,10 +82,10 @@ Typed at the input panel while an orchestrator-driven simulation runs:
 | `/cancel`, `/stop`, `/quit` | End the simulation. The finish reason is `cancel`, which exits with code 4, the same code as an infrastructure abort. |
 | `/pause` | Tell the orchestrator to stop probing; you can talk to the agent directly. Status shows PAUSED. |
 | `/resume` | Resume the orchestrator. |
-| `/new <goal>` | Start a new goal while keeping prior findings in context. The goal is required; bare `/new` is not handled. |
+| `/new <goal>` | Start a new goal while keeping prior findings in context. The goal is required; since 1.3.6 a bare `/new` shows its usage (it used to reach the narrator as guidance). |
 | `/status` | Turn count, actions recorded, actions blocked. |
 | `/report` | Ask the orchestrator for an interim roundup without stopping. |
-| `/display clean\|bio\|debug` | Switch the display tier mid-run. |
+| `/display clean\|bio\|debug` | Switch the display tier mid-run. A bare `/display` shows its usage (1.3.6). |
 | `/focus <name>\|all\|next\|prev` | Switch which agent's panel has focus. Exists because macOS Terminal strips the Shift+arrow modifiers. |
 | `/help` | The keybinding and command table. |
 | free text | Injected as guidance to the orchestrator. |
