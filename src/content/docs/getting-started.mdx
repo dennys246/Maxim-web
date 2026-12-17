@@ -22,23 +22,76 @@ such as the Reachy robot.
 pip install pymaxim
 ```
 
-That resolves to the current stable release, **1.3.5 "Quiet room"** (published
-2026-12-05 UTC) —
-[release notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.5) ·
-[changelog](https://github.com/dennys246/Maxim/blob/v1.3.5/CHANGELOG.md) ·
-[PyPI](https://pypi.org/project/pymaxim/1.3.5/).
-**Read [upgrading to 1.3.5](/installation/#upgrading-to-135) before you upgrade.**
+That resolves to the current stable release, **1.3.6 "Who said it"** (published
+2026-12-17 UTC) —
+[release notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.6) ·
+[changelog](https://github.com/dennys246/Maxim/blob/v1.3.6/CHANGELOG.md) ·
+[PyPI](https://pypi.org/project/pymaxim/1.3.6/).
+**Read [upgrading to 1.3.6](/installation/#upgrading-to-136) first: it breaks in seven places.**
+
+:::caution[1.3.6 breaks in seven places on purpose]
+`--cloud-lane` accepts only `large`. `generate_scenario` and `GenerateScenarioTool` take a router
+and a required `role=`. `RequestInteractionTool`, `build_tool_registry` and `SimulationBridge`
+take a required `approval_exempt=`, and `SimulationBridge` a required `loop_slot=`.
+`ActionFollowup` needs `query_origin=`, and held inputs and the context pool carry origins.
+`AutonomyController` takes required `tool_resolver=` and `voice_max_actions_per_minute=`, and its
+verdict methods and the percept calls a required `origin=`. Each
+break, with what to do, is in [upgrading to 1.3.6](/installation/#breaking-changes). If you set
+`OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` on purpose, move it to `base_url` in `llm.json`, and
+restart a leader's LLM server that was started by hand or by an older Maxim.
+:::
+
+1.3.6 makes the agent's prompt say who each line's words came from: a person typing at this
+machine, a voice heard in the room, a tool, or a simulation. Words nobody can vouch for are
+labelled unverified. It ships **no new security advisory** and makes **no new behavioural
+claim**. What changes for you, security first:
+
+- **A voice turn can no longer run anything above the voice ceiling without a typed
+  confirmation.** A "yes" from a room mic or a TV used to approve writes. Single bounded motions
+  and speech still run; anything else needs a typed "yes".
+- **Prompt lines say who their words came from.** Voice is tagged `[voice, unverified]` and text
+  nobody can attribute `[source unverified]`.
+- **A prompt nobody can answer is refused.** With interactive mode off, a critical prompt (a plan
+  approval or a safety decision) that gets no answer is refused outside a clean simulation, instead
+  of approved by machine, and with `--interactive false` Maxim never reads stdin for a prompt.
+- **A second request to the local LLM server queues** instead of cutting a running stream short.
+- **An OpenAI or Anthropic provider with no `base_url` always dials the SDK's default
+  endpoint**, so a stray `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` no longer receives the prompt
+  and the API key.
+- **Context prefetch reads working-directory files only for a line a person typed at this
+  machine**, and two more API-key shapes are kept out of `maxim config`, `maxim doctor` and the
+  logs.
+- **Sim reports carry a run-evidence stamp**, sealed at the end of the run, and say whether they
+  establish the model the agent under test ran on.
+- **The device registry is experimental** (`maxim device …`, `maxim connect`).
+
+**What 1.3.6 says about the evidence.** No ledger row changed status, and there is no new
+behavioural claim. Cross-session recall (T1-16) stays
+[EARNED (narrow)](/research/evidence/#cross-session-memory-persistence). Exp 37's cross-session
+result (T1-2) is stale: it ships under `release-1.3.6-T1-2`, the first clause under the owner's
+standing rule for 1.3.x patches, and carries no earned claim; its re-test is owed before 1.4.0.
+The three survival-fear results (T1-13, T1-14 and T1-15) stay partial: they match their floor,
+but their gain over a no-memory baseline is not shown. Experiment runs shift in 1.3.6, so a
+re-run of those rows checks out the commit before
+[#1858](https://github.com/dennys246/Maxim/issues/1858).
+
+If you are coming from 1.3.4 or earlier, read [upgrading to 1.3.5](/installation/#upgrading-to-135)
+as well.
+
+### 1.3.5 "Quiet room"
+
+Published 2026-12-05 UTC ([notes](https://github.com/dennys246/Maxim/releases/tag/v1.3.5)).
 
 :::caution[1.3.5 breaks some Python calls on purpose]
 `AgentConfig(with_bio_stack=True)` refuses `remembers=False` or `learns=False`. LLM-calling
 components need `role=`, and `run_loop_stack` needs `identity=`. `MaximAgent(shared_router=)`
 and `ExecAgent(shared_router=)` are required, and `None` now means no LLM. More changes break
 some callers. Each break, with what to do, is in
-[upgrading to 1.3.5](/installation/#breaking-changes).
+[upgrading to 1.3.5](/installation/#breaking-changes-1).
 :::
 
-:::danger[1.3.5 fixes four security advisories: upgrade to 1.3.5]
-Four advisories affect pymaxim 1.3.4 and earlier, and are fixed in 1.3.5:
+:::danger[1.3.5 fixed four security advisories]
+Four advisories affect pymaxim 1.3.4 and earlier, and are fixed in 1.3.5 and later:
 
 - [GHSA-vqv5-8452-qvm5](https://github.com/dennys246/Maxim/security/advisories/GHSA-vqv5-8452-qvm5): under `strict` (the default) and `standard` redaction, the current percept's heard
   speech and typed input, and some learned-experience tool results, still reached a cloud provider.
@@ -56,7 +109,7 @@ key that lane uses. For the leader key: `maxim tunnel key rotate` on the leader 
 then `maxim peer key set <new key>` on each peer. If `maxim serve` ran with its output going to a
 log file or a system journal, rotate the console token with `maxim serve --rotate-token`. On a
 Reachy Mini, also clear the robot's journal after upgrading (the GHSA-rm3x advisory gives the
-steps). Details are in [upgrading to 1.3.5](/installation/#security).
+steps). Details are in [upgrading to 1.3.5](/installation/#security-1).
 :::
 
 1.3.5 makes the agent's gates hold: plan approval, the framing of untrusted text, and an
@@ -83,16 +136,13 @@ none is bound. 1.3.5 makes **no new behavioural claim**. What changes for you:
   headless, and Maxim no longer reads `robots.yaml` or `llm.json` from the directory it was
   started in.
 
-**What 1.3.5 says about the evidence.** No ledger row changed status, and there is no new
-behavioural claim. Cross-session recall (T1-16) stays
+**What 1.3.5 said about the evidence.** No ledger row changed status, and there was no new
+behavioural claim. Cross-session recall (T1-16) stayed
 [EARNED (narrow)](/research/evidence/#cross-session-memory-persistence), as in 1.3.4. Exp 37's
-cross-session result (T1-2) is stale: it ships under the committed exception
-`release-1.3.5-T1-2`, and carries no earned claim. The three survival-fear results (T1-13, T1-14
-and T1-15) stay partial: they match their floor, but their gain over a no-memory baseline is not
-shown.
-
-If you are coming from 1.3.3 or earlier, read [upgrading to 1.3.4](/installation/#upgrading-to-134)
-as well.
+cross-session result (T1-2) was stale: it shipped under the committed exception
+`release-1.3.5-T1-2`, and carried no earned claim. The three survival-fear results (T1-13, T1-14
+and T1-15) stayed partial: they matched their floor, but their gain over a no-memory baseline was
+not shown.
 
 ### 1.3.4 "Robot and recall"
 
@@ -103,7 +153,7 @@ Every executor takes a required `ToolPolicy` (`permissions=` is removed). `maxim
 path-taking file tools reach only the run's workspace. `TimeoutPolicy.total_s` is renamed
 `pool_s`. `create.pool` needs an LLM router, and `create.router` raises `ConfigurationError`
 instead of returning `None`. Custom `ResponseOutput` speakers change too. Each break, with what
-to do, is in [upgrading to 1.3.4](/installation/#breaking-changes-1).
+to do, is in [upgrading to 1.3.4](/installation/#breaking-changes-2).
 :::
 
 :::danger[1.3.4 fixed two cloud-redaction advisories]
@@ -117,7 +167,7 @@ to 1.3.4 or later. Both advisories are rated medium and affect pymaxim 1.3.3 and
 
 Local-only routing and the `relaxed` policy are not affected. 1.3.4 redacts private prompt
 sections by section identity instead of by their text. Details are in
-[upgrading to 1.3.4](/installation/#security-1).
+[upgrading to 1.3.4](/installation/#security-2).
 :::
 
 1.3.4 ships the defects [maxim-pulse](https://github.com/dennys246/maxim-pulse) (the separate

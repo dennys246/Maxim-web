@@ -62,6 +62,7 @@ The fields a reader needs, in the order they matter:
 | `pain_events_count`, `fear_blocks_count`, `learn_events_count` | Counted from the in-memory log trail. |
 | `llm_summary`, `llm_issues_found`, `llm_recommendations` | The QA-analyst roundup, empty when there was no router or it was skipped. |
 | `apparatus` | Currently `substrate_actions_per_turn`, `null` when unbounded, so a budgeted run and an unbounded one never look identical. |
+| `provenance` | Where the run came from (code stamp, the routers each role ran on). Since 1.3.6 (`provenance_schema` 4) it carries `run_evidence`, the run-evidence stamp, sealed at the end of the run: `sealed`, `clean_sim` and request counts that close (`sent_calls`, `bound_sends`, `derived_calls`, `unverified_requests`). A failed seal stamps `sealed` false, sets every count to `null` and lists its reasons in `diagnostics.seal_problems`. The stamp's other keys start `null` and are set only from what the run can prove; in 1.3.6 most stay `null` ([#1944](https://github.com/dennys246/Maxim/issues/1944)). `aut_model_attribution` says whether the report establishes the model the agent under test ran on: `established` or `not_established`, with the refusals in `aut_model_attribution_reasons` (baseline floors B0b). |
 
 `--report-json PATH` (or `-` for stdout) emits exactly this payload to where a CI pipeline wants it. It
 adds no fields.

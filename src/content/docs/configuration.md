@@ -11,7 +11,7 @@ Most configuration lives in `~/.maxim/` (override with `$MAXIM_DATA_HOME`). The 
 keyboard response files are the exception: they are read from the directory Maxim was started
 in. Each file is read from the first place in its list that has it:
 
-| File | Purpose | Read from (pymaxim 1.3.5) |
+| File | Purpose | Read from (pymaxim 1.3.6) |
 | --- | --- | --- |
 | `llm.json` | LLM model selection, quantization, per-mode response sizing | `~/.maxim/config/llm.json` |
 | `robots.yaml` | Robot connection settings (type, name, timeout) | `~/.maxim/robots.yaml` |

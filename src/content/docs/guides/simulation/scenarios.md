@@ -124,7 +124,8 @@ maxim --generate-simulation "user asks the robot to pick up a red cup but the gr
   -o scenarios/gripper.yaml
 ```
 
-The local model turns the description into a scenario file you then review by hand. Structured output
+The model your lane config gives the run turns the description into a scenario file you then review by
+hand; since 1.3.6 it is built through the router and its call accounting, not a private agent. Structured output
 of this kind wants a 7B-class model or larger; the 1.7B default may emit invalid JSON.
 
 ## What is deterministic

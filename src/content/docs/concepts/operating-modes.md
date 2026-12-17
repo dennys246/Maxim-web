@@ -302,6 +302,24 @@ does not:
   your user- and system-level git config. That narrows the git-filter route described above;
   it does not close it, because `bash`, and any code the model runs, can still write there.
 
+## Since 1.3.6: who said it
+
+- **A voice turn can no longer run anything above the voice ceiling without a typed
+  confirmation** ([#1729](https://github.com/dennys246/Maxim/issues/1729)). A wake-word turn
+  was treated as typed by the operator, so a "yes" from a room mic or a TV approved writes. Voice
+  turns are now bound as voice. Single bounded motions and speech still run; anything else needs
+  a typed "yes", and with no typed channel attached it is refused at once.
+- **Prompt lines say who their words came from**
+  ([#1943](https://github.com/dennys246/Maxim/issues/1943)). Voice is tagged
+  `[voice, unverified]` and text nobody can attribute `[source unverified]`.
+- **A prompt nobody can answer is refused**
+  ([#1944](https://github.com/dennys246/Maxim/issues/1944)). With interactive mode off, a
+  critical prompt (a plan approval or a safety decision) that gets no answer is refused outside a
+  clean simulation, instead of approved by machine. The plan-approval prompt, a PLANNING proposal
+  and a SUPERVISED confirmation all follow that rule. Where a default is used because no one
+  answered, the tool now says so. In a clean simulation, and with interactive mode on, nothing
+  changes. With `--interactive false`, Maxim never reads stdin for a prompt.
+
 ## See also
 
 - [Architecture](/concepts/architecture/) — how the agent loop and Default

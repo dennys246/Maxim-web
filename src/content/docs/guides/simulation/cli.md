@@ -74,7 +74,7 @@ A directory path globs its YAML files but runs only the first.
 | `--auto-download` | Consent to download a missing GGUF without asking; same as `MAXIM_AUTO_DOWNLOAD_MODELS=1`. Since 1.3.3 a missing model never downloads without consent, here or in `config.json` (`llm.auto_download`) |
 | `--llm-n-ctx N` | Override the computed llama.cpp context window |
 | `--cloud-fallback MODEL` | Add a cloud model as fallback on the inference lane; validates the profile, its API key variable and the SDK, then enables cloud dispatch with the standard redaction policy |
-| `--cloud-lane LANE MODEL` | Assign a cloud model to one lane |
+| `--cloud-lane large MODEL` | Serve the large lane from a cloud model. Since 1.3.6 only `large` is accepted: the medium and small lanes serve no model call, so `medium` or `small`, or a stale exported `MAXIM_CLOUD_LANE_MEDIUM_MODEL` / `MAXIM_CLOUD_LANE_SMALL_MODEL`, refuses the run (exit 2) |
 | `--cloud-budget DOLLARS` | Session cost cap for cloud providers, default $5. Only applied together with one of the two flags above; alone it does nothing |
 
 ## Environment variables
