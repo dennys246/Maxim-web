@@ -47,7 +47,9 @@ review has two stages:
    Instant, no LLM required.
 2. **LLM review** — if a language model is available, it evaluates the action
    for nuanced risks static patterns miss. This stage is optional; the circuit
-   degrades to pattern matching alone without it.
+   degrades to pattern matching alone without it. Since 1.3.7 the review of code
+   uses self-hosted models only, so a run that uses only cloud models gets the
+   built-in patterns alone.
 
 `FearAgent.review_action()` returns a `ReviewResult`:
 
@@ -329,7 +331,9 @@ the confound arm failed isolation. And the
 [deceptive-hearth variant](/research/experiments/exp-38/)
 — a hearth identical in description but whose `warm_self` secretly burns —
 showed the sharpest limit: when taught fear contradicts an LLM's baked-in
-`fire → warm` prior, the prior often wins. Teaching fear works; guaranteeing
+`fire → warm` prior, the prior often wins. (That result is being withdrawn, because the harm in
+those runs never reached the agent; do not cite it:
+[#2056](https://github.com/dennys246/Maxim/pull/2056).) Teaching fear works; guaranteeing
 the agent *acts* on it against its own priors is the open problem, and the
 motivation for [substrate-primary mode](/concepts/operating-modes/).
 
@@ -347,7 +351,7 @@ learner with no bio layers escaped as well on Exp 60's task, and Exp 61's floor 
 to match by the same argument (not run), so they show this fear
 learner working in a live loop (and, for Exp 61, surviving transport between agents), not
 behaviour beyond a no-bio learner ([the floors](/research/evidence/#the-floors-the-first-comparison-with-a-no-bio-learner)). They do not touch the LLM-primary problem above:
-there, the prior can still win.
+there, whether a learned fear changes the choice is still open.
 
 ### Run it yourself
 

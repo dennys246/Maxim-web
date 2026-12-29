@@ -220,7 +220,7 @@ Maxim includes code-aware tools for autonomous software development:
 
 - **edit_file** — Text-anchor edits (old_text → new_text). Stable across multi-step plans — no line number drift.
 - **search_code** — Regex search with context lines, file pattern filtering. Always allowed (read-only).
-- **run_tests** — Execute test suites with structured pass/fail results. 5-minute timeout. Feeds CodingReplanContext on failure.
+- **run_tests** — Execute test suites. The model sees the exit code and the start and end of the output (since 1.3.7). 5-minute timeout. Feeds CodingReplanContext on failure.
 - **git_diff / git_commit** — Version control awareness. git_diff is always allowed (read-only); git_commit requires autonomy approval.
 
 ## Motor Learning: The Cerebellum

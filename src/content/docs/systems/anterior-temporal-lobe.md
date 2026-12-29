@@ -36,11 +36,10 @@ will show you concept counts, name overlap, and Jaccard between two sessions'
 ATL snapshots. What the project's own [cross-session learning
 guide](https://github.com/dennys246/Maxim/blob/main/docs/user/cross-session-learning.md)
 is careful to separate out is the next step: whether recalled context actually
-*changes what the agent does* is a different question, and the honest answer
-measured at 1.0 is that a strong LLM's prior often dominates the carried signal (at GPT-4o,
-DeepSeek-V3 and R1, bounded; Sonnet on first contact alone, after a 2026-10-25
-[re-assessment](/research/evidence/#nulls-retractions-and-corrections) withdrew its interaction
-values). The ATL guarantees that the knowledge is present
+*changes what the agent does* is a different question, and it is not
+established. The 1.0 result this page used to cite, that a strong LLM's prior dominates the
+carried signal (Exp 38), is [being withdrawn](/research/evidence/#where-it-didnt-hold-up): the harm
+in those runs never reached the agent, so they do not test the question ([#2056](https://github.com/dennys246/Maxim/pull/2056)). The ATL guarantees that the knowledge is present
 and retrievable. It does not guarantee the model acts on it.
 
 So: persistent, structured, retrievable knowledge that accumulates across runs —

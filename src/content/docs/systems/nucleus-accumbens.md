@@ -218,11 +218,11 @@ included, per week). What follows from that:
 
 Be careful about what that proves. Persistence and recall are the earned claims:
 the links carry over and the resumed agent demonstrably recalls the prior
-experience. Whether the recalled context *changes behaviour* is separate — a
-strong LLM prior can override the carried aversion, and the repo's own 1.0
-findings measured exactly that (at GPT-4o, DeepSeek-V3 and R1, bounded; Sonnet on first contact
-alone, after a 2026-10-25 [re-assessment](/research/evidence/#nulls-retractions-and-corrections)
-withdrew its interaction values). Treat a drop in the
+experience. Whether the recalled context *changes behaviour* is separate, and
+not established. The 1.0 result this page used to cite, that a strong LLM prior
+beats the carried aversion (Exp 38), is
+[being withdrawn](/research/evidence/#where-it-didnt-hold-up): the harm in those
+runs never reached the agent, so they do not test the question ([#2056](https://github.com/dennys246/Maxim/pull/2056)). Treat a drop in the
 `Pain:` count on resume as a measurement, not a guarantee.
 
 To wipe NAc state: `maxim --clear-memory nac`.

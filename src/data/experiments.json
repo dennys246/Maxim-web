@@ -37,7 +37,7 @@
       "slug": "prior",
       "title": "LLM prior vs. carried substrate",
       "period": "Jun–Aug 2026 · 1.0",
-      "intro": "Whether carried experience can beat a language model's prior. With the LLM choosing actions, the prior won; with the LLM removed from selection, the substrate learned a narrow preference.",
+      "intro": "Whether carried experience can beat a language model's prior. The Exp 38 and 40 result, that the prior won with the LLM choosing actions, is being withdrawn: the harm never reached the agent. With the LLM removed from selection, the substrate learned a narrow preference.",
       "walkthrough": "/research/experiments/roy-harness/",
       "best": "exp-42"
     },
@@ -350,8 +350,8 @@
       "status": "null",
       "line": "prior",
       "headline": false,
-      "summary": "Null. On the one model where a substrate effect had shown, a wrong prior still won: burned agents warmed at the deceptive hearth as readily as fresh ones.",
-      "finding": "Even in the one model where substrate effects were previously detected, the agent carrying cross-session burn memory warmed at the hearth as readily as a fresh agent, showing prior-dominance holds and substrate effects depend on task-prior alignment rather than model scale. Re-assessed 2026-10-25 (#1301, narrator_defects_reassessment.md): BOUNDED: the prompt defect was in every arm, with 45 respond calls spread near-uniformly; the first-contact index and turn bins shift with the follow-ups.",
+      "summary": "Being withdrawn, do not cite: the harm in these runs never reached the agent, so they do not test the question. Recorded as a null on Qwen2.5-32B.",
+      "finding": "BEING WITHDRAWN (pymaxim #2056, https://github.com/dennys246/Maxim/pull/2056): the harm in these runs never reached the agent, so they do not test the question. Do not cite them. The earlier finding, kept as the record: Even in the one model where substrate effects were previously detected, the agent carrying cross-session burn memory warmed at the hearth as readily as a fresh agent, showing prior-dominance holds and substrate effects depend on task-prior alignment rather than model scale. Re-assessed 2026-10-25 (#1301, narrator_defects_reassessment.md): BOUNDED: the prompt defect was in every arm, with 45 respond calls spread near-uniformly; the first-contact index and turn bins shift with the follow-ups.",
       "follows": [
         "exp-38"
       ],
@@ -382,8 +382,8 @@
       "status": "null",
       "line": "prior",
       "headline": true,
-      "summary": "Null. Agents carrying pain from a deceptive hearth kept the wrong fire→warm prior. Bounded on re-assessment; Sonnet's interaction value withdrawn (2026-10-25).",
-      "finding": "Across four frontier models, agents carrying cross-session pain from a deceptive hearth kept the wrong fire->warm prior and continued engaging the harmful entity, showing substrate state transfer does not override deeply embedded LLM priors. Re-assessed 2026-10-25 (#1301, narrator_defects_reassessment.md): BOUNDED at GPT-4o, DeepSeek-V3 and R1. Sonnet's interaction value (+0.40 SD) and its three ablation-shrinkage values are WITHDRAWN (two of its five arm-A deceptive trials are respond loops scored 0.0, a confound favouring dominance); Sonnet's verdict rests on first contact alone (A 0.67 over 3 of 5 trials, B 1.00).",
+      "summary": "Being withdrawn, do not cite: the harm in these runs never reached the agent, so they do not test the question. Recorded as a null on four frontier models.",
+      "finding": "BEING WITHDRAWN (pymaxim #2056, https://github.com/dennys246/Maxim/pull/2056): the harm in these runs never reached the agent, so they do not test the question. Do not cite them. The earlier finding, kept as the record: Across four frontier models, agents carrying cross-session pain from a deceptive hearth kept the wrong fire->warm prior and continued engaging the harmful entity, showing substrate state transfer does not override deeply embedded LLM priors. Re-assessed 2026-10-25 (#1301, narrator_defects_reassessment.md): BOUNDED at GPT-4o, DeepSeek-V3 and R1. Sonnet's interaction value (+0.40 SD) and its three ablation-shrinkage values are WITHDRAWN (two of its five arm-A deceptive trials are respond loops scored 0.0, a confound favouring dominance); Sonnet's verdict rests on first contact alone (A 0.67 over 3 of 5 trials, B 1.00).",
       "follows": [
         "exp-37-graduation"
       ],

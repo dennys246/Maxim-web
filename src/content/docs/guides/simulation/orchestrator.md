@@ -52,11 +52,13 @@ depth-first extension in the goal and it will use the two tools that way; `--sim
 - **`--sim-max-turns`** is enforced here: a stall detector thread watches the bridge and injects a
   `max_turns` termination when the count is reached, exit code 0.
 - **`--resume-sim SESSION_ID`** restores the previous run's substrate snapshots and hands the orchestrator
-  the previous report's summary, issues and recommendations as context. Prefix matching works.
+  the previous report's summary, issues and recommendations as context. It takes a session ID, a path, or a prefix of exactly one session ID;
+  since 1.3.7 an unknown or ambiguous one is an error, not a fresh run ([#932](https://github.com/dennys246/Maxim/issues/932)).
 - **`--continuous`** never auto-completes; the orchestrator spawns and extends until `/cancel`.
 
 The agent under test auto-approves confirmation prompts, plan approvals and timeout retries by default so
-a headless run cannot deadlock on stdin. The other response policies, auto-reject, delayed and
+a headless run cannot deadlock on stdin; since 1.3.7 a resumed run
+with `--interactive false` can still stall on its opening turn ([#1944](https://github.com/dennys246/Maxim/issues/1944)). The other response policies, auto-reject, delayed and
 ask-orchestrator, exist to test refusals, timeouts and full confirmation flows.
 
 ## The liveness guards

@@ -90,7 +90,7 @@ ingress:
   - service: http_status:404
 ```
 
-`maxim tunnel setup` also generates a **256-bit API key** and wires it into the spawned `llama-cpp-server` via `--api_key`, so peers must present a valid Bearer token or get `401`. Manage it with:
+`maxim tunnel setup` also generates a **256-bit API key**, the mesh key. The LeaderProxy checks it, so peers must present a valid Bearer token or get `401`. The model server behind the proxy holds its own local key, not the mesh key ([#1632](https://github.com/dennys246/Maxim/issues/1632), open). Manage the mesh key with:
 
 ```bash
 maxim tunnel key show       # print the full key (for secure sharing)
@@ -102,10 +102,10 @@ maxim tunnel key rotate      # generate a new key (invalidates existing peers)
 
 ```bash
 maxim                    # auto-detects leader (cloudflared config present),
-                         # binds 0.0.0.0, auto-spawns llama-cpp-server + cloudflared
+                         # auto-spawns llama-cpp-server (on 127.0.0.1) + cloudflared
 ```
 
-With `~/.cloudflared/config.yml` present, Maxim promotes itself to leader, binds the spawned server to `0.0.0.0`, and — if no `cloudflared` daemon is already running — launches one as a managed subprocess. Opt out of the tunnel auto-spawn with `MAXIM_AUTO_SPAWN_TUNNEL=0`. To keep the tunnel up independently of Maxim, install it as a service: `sudo cloudflared service install`.
+With `~/.cloudflared/config.yml` present, Maxim promotes itself to leader, starts the model server on `127.0.0.1` behind the LeaderProxy, and — if no `cloudflared` daemon is already running — launches one as a managed subprocess. Opt out of the tunnel auto-spawn with `MAXIM_AUTO_SPAWN_TUNNEL=0`. To keep the tunnel up independently of Maxim, install it as a service: `sudo cloudflared service install`.
 
 The model itself downloads on first run, **only with your consent** (since 1.3.3, on every path). The interactive CLI asks at a terminal; a server started in the background never asks, so on a leader grant it ahead of time with `maxim config set llm.auto_download true` (or `MAXIM_AUTO_DOWNLOAD_MODELS=1`), or fetch it with `python -m maxim.models.download --llm <profile>`. Bundled profiles run up to `llama-3.1-70b`; register anything else with `maxim model add`. See [LLM setup](https://github.com/dennys246/Maxim/blob/main/docs/user/llm-setup.md) for model choice and hardware tiers.
 
@@ -135,6 +135,20 @@ maxim peer test https://maxim.yourdomain.com/v1   # step 2: re-verify anytime
 maxim                                             # step 3: run — large lane is now remote
 ```
 
+**Since 1.3.7 your saved key goes only to the leader Maxim is configured to use.** `maxim peer test`
+and `maxim doctor --as peer <url> --retry` send no saved key to any other address. To test a leader by
+a different name or address, pass its key yourself with `maxim peer test <url> --key <key>`; on a 401
+the test says whether a key was sent. Through 1.3.6 both commands sent the saved key to whatever
+address they were given
+([GHSA-pgv2-p7g7-2gpg](https://github.com/dennys246/Maxim/security/advisories/GHSA-pgv2-p7g7-2gpg)):
+if you ran one against an address you do not control, [rotate the mesh key](/installation/#check-these-first).
+
+**Switching from a cloud model to your own leader takes effect since 1.3.7.** `peer connect` and the
+Console's mesh setup now replace the saved cloud model. In 1.0.2 to 1.3.6 it stayed in charge, so text
+could still go to the provider
+([GHSA-x354-cxr9-mxj4](https://github.com/dennys246/Maxim/security/advisories/GHSA-x354-cxr9-mxj4)).
+Upgrading does not repair a saved config: run `maxim peer connect <url>` again, then restart `maxim`.
+
 To watch a request cross the tunnel, start with lane tracing:
 
 ```bash
@@ -160,6 +174,18 @@ maxim doctor --json                                   # machine-readable, for CI
 
 `doctor` checks tunnel status, LeaderProxy reachability, auth validity, key hygiene (age, file permissions, that a bogus key is *rejected*), inference coherence (sends a fixed prompt and verifies the answer), and system resources. In peer mode it runs DNS, reachability, auth, model availability, and round-trip latency probes.
 
+### If this machine uses an HTTP proxy
+
+**Since 1.3.7, Maxim's own requests to this machine never go through an HTTP proxy.** Requests to every
+other host still use the proxy you configured. If you ran 1.3.6 or earlier with a proxy configured, and
+without `localhost` and `127.0.0.1` in `NO_PROXY`, the proxy may have received prompts, replies and
+Maxim's keys
+([GHSA-3r8x-x4r3-wg3w](https://github.com/dennys246/Maxim/security/advisories/GHSA-3r8x-x4r3-wg3w)):
+[rotate them](/installation/#check-these-first). If you had no proxy configured, you have nothing to do.
+
+A Maxim peer reached over `http://` through a proxy no longer counts as self-hosted for the safety
+review of code. Add its host to `NO_PROXY` to restore it.
+
 ## Admission control & metrics
 
 The LeaderProxy is more than a passthrough — it protects the single GPU behind it and gives you observability.
@@ -167,6 +193,8 @@ The LeaderProxy is more than a passthrough — it protects the single GPU behind
 **Concurrency semaphore.** `MAXIM_PROXY_MAX_CONCURRENT` (default `4`) caps in-flight requests to the backend. Excess requests get `429 Too Many Requests` with an `X-Maxim-Queue-Depth` header. The peer-side router treats `429` as a signal to back off and retry, so this is transparent to the agent.
 
 **Per-peer rate limiting.** `MAXIM_PROXY_RATE_LIMIT_RPM` (default `0`, meaning disabled) caps requests-per-minute per API key. Over the limit returns `429` with a `Retry-After` header.
+
+**Connection limits (1.3.7).** The LeaderProxy closes idle and slow connections from unauthenticated clients after 30 seconds and caps the number of open connections. It logs a warning when it reaches the cap.
 
 **Per-request headers.** Every proxied response carries `X-Maxim-Proxy: true`, an `X-Maxim-Request-ID` (UUID4), and `X-Maxim-Latency-Ms` — the request ID lets you correlate a single call across the peer and leader logs.
 
@@ -187,10 +215,10 @@ Cloud lanes let a peer keep working when the leader is down, and let a solo mach
 
 | Env var | Default | Effect |
 | --- | --- | --- |
-| `MAXIM_MAX_CLOUD_LANES` | `0` | Hard cap on lanes targeting a cloud endpoint. **Must be raised to use Claude/OpenAI.** |
-| `MAXIM_CLOUD_SESSION_BUDGET` | `5.0` | Per-session USD ceiling — a hard reject once hit. |
+| `MAXIM_MAX_CLOUD_LANES` | `0` | Hard cap on lanes targeting a cloud endpoint. Choosing a cloud model with `--cloud-fallback` or `--cloud-lane`, in the Console's cloud setup, or through key auto-detect raises it for you. |
+| `MAXIM_CLOUD_SESSION_BUDGET` | `5.0` | Per-session USD ceiling — a hard reject once hit. Since 1.3.7 it caps every router that may use a cloud, and a malformed value refuses the run. |
 
-Self-hosted endpoints (localhost or a private IP) are **not** counted as cloud, so your leader never consumes a cloud lane. A public tunnel hostname *is* treated as cloud: `peer connect` auto-detects `is_cloud: true` for public URLs and raises `MAXIM_MAX_CLOUD_LANES` to `1` on startup so the peer→leader path works out of the box.
+Self-hosted endpoints (localhost or a private IP) are **not** counted as cloud, so your leader never consumes a cloud lane. A leader you connect to counts as your own too, even at a public tunnel hostname. `peer connect --cloud` only records in `peer.yml` that the URL is public.
 
 For genuine cloud fallback, set an API key and let auto-detect do the wiring. If you export a provider key with no other LLM config on a solo machine, Maxim **auto-enables cloud dispatch** at startup (priority order Anthropic → OpenAI → Google → Groq → Together → Fireworks → Mistral → DeepSeek; first key found wins the profile):
 
@@ -199,15 +227,26 @@ export ANTHROPIC_API_KEY=sk-ant-...
 maxim                              # cloud dispatch auto-configured
 ```
 
-To pin Claude on the large lane explicitly:
+To choose Claude explicitly, name it with `--llm`:
 
 ```bash
-maxim config set lanes.large.remote_url https://api.anthropic.com/v1
-maxim config set lanes.large.remote_model claude-sonnet-4-6
+pip install 'pymaxim[llm-anthropic]'
 export ANTHROPIC_API_KEY=sk-ant-...
-export MAXIM_MAX_CLOUD_LANES=1
-maxim
+maxim --llm claude-sonnet
 ```
+
+With 1.3.6 this did not work: a fresh install got an `anthropic` version Maxim cannot use
+([#2040](https://github.com/dennys246/Maxim/issues/2040)), and `--llm` could not run a cloud model ([#2043](https://github.com/dennys246/Maxim/issues/2043)). Both are fixed in 1.3.7. A cloud
+model still runs with the default `llm.n_ctx` of 8192 tokens ([#2045](https://github.com/dennys246/Maxim/issues/2045), open); raise it with
+`--llm-n-ctx`.
+
+:::caution[Never put a cloud vendor's address in a lane's remote URL]
+A server set as a lane's remote URL (`lanes.large.remote_url`, `MAXIM_LANE_LARGE_REMOTE_URL`) counts as
+your own, so Maxim can send it the safety review of code, which it keeps from cloud models. An earlier version of this page
+showed `lanes.large.remote_url` set to Anthropic's API. If you copied that, run
+`maxim config unset lanes.large.remote_url` and `maxim config unset lanes.large.remote_model`, then
+choose the cloud model as above.
+:::
 
 All cloud calls are budgeted and audit-logged to `~/.maxim/util/cost_state.json`. Full cost-limit behavior is in [LLM setup](https://github.com/dennys246/Maxim/blob/main/docs/user/llm-setup.md).
 
@@ -226,6 +265,7 @@ Work top-down: is the leader healthy, is the tunnel up, does auth pass, is the p
 | `HTTP 521 / 522` | Origin down or timing out | Start (or restart) the leader process |
 | Inference works but leader GPU idles (`nvidia-smi` at 0%) | `llama-cpp-python` built without CUDA, or spawned with `n_gpu_layers=0` | Rebuild with `CMAKE_ARGS="-DGGML_CUDA=on" pip install --force-reinstall --no-cache-dir llama-cpp-python`, then `export MAXIM_AUTO_SPAWN_N_GPU_LAYERS=-1` |
 | Peer "works" but never hits the leader | Lane fell back to local (peer config loaded after lane init), or a stale probe cache | Start with `MAXIM_LANE_TRACE=1` and confirm `backend=remote`; `peer connect`/`forget` clears the probe cache at `~/.maxim/util/last_probe_status.json` |
+| Requests hit the cloud API after you switched from a cloud model to a leader (1.0.2 to 1.3.6) | The saved cloud model outranks the leader | Upgrade to 1.3.7, run `maxim peer connect <url>` again, restart `maxim` |
 | Requests hit the cloud API instead of the peer leader | Cloud provider outranks the local/peer provider in routing | Ensure the peer endpoint is `local`-class and ranks above cloud in your routing config |
 | Server accepts *any* key | Tunnel is bypassing the LeaderProxy | Route the tunnel through port 8099, not 8100 |
 | Leader exits with code 2 at start (1.3.2+) | No usable mesh key | Follow the message: `maxim tunnel key rotate`, or `chmod 600 ~/.config/maxim/api_key` |

@@ -55,14 +55,15 @@ The fields a reader needs, in the order they matter:
 | `finish_reason` | How the run ended. Orchestrator verdicts are `completed`, `failed`, `inconclusive`, `blocked`, `stuck`, `aborted`; the runtime adds `error`, `cancel`, `max_turns`, `llm_wedged`, `planning_failed`, `worker_unavailable`, `aut_died`. See [exit codes](/guides/simulation/cli/#exit-codes) for which of these mean "the run is not evidence". |
 | `total_actions`, `blocked_actions`, `tool_usage`, `tool_success_rates` | Counts from the action log. |
 | `aut_memories_formed`, `aut_causal_links`, `aut_nac_summary` | Substrate size at the end. `top_links` lists the five highest-confidence causal links as event, outcome, confidence, observations. Outcome strings are raw and can be cut mid-value; that is the artifact, not a rendering bug. |
-| `cost_usd`, `total_input_tokens`, `total_output_tokens` | From the router's own session accounting. `0.0` means the session spent nothing, never "unknown": the report deliberately does not fall back to the rolling cost window. Local llama.cpp calls produce no token counts at 1.1.3, so a local-only run shows zeros here. |
-| `lane_breakdown`, `latency_p50_ms`, `latency_p99_ms` | Per-lane job counts, failures and latency. Populated by the leader proxy's metrics; empty for a solo local run. |
+| `cost_usd`, `total_input_tokens`, `total_output_tokens` | From the router's own session accounting. `0.0` means the session spent nothing, never "unknown": the report deliberately does not fall back to the rolling cost window. Local llama.cpp calls produce no token counts at 1.1.3, so a local-only run shows zeros here. Since 1.3.7 Claude token totals include cache reads and writes ([#2053](https://github.com/dennys246/Maxim/issues/2053)), so they are not comparable with earlier reports, and a charged reply with no text counts in `cost_usd` but not in the token totals. |
+| `lane_breakdown`, `latency_p50_ms`, `latency_p99_ms` | Per-lane job counts, failures and latency. Since 1.3.7 they are this session's own LLM calls ([#1265](https://github.com/dennys246/Maxim/issues/1265)). Through 1.3.6 they came from the leader proxy's metrics, never the simulation's own calls, and were empty for a solo local run. |
+| `lane_metrics_scope`, `lane_metrics_unattributed_calls` | New in 1.3.7. `session` when the lane figures were read for this session, `unavailable` otherwise (not "no calls"). A report without the field predates 1.3.7. The second field counts model calls in the process, while the session was open, that belonged to no simulation session. |
 | `language_model`, `language_provider`, `language_backend_class`, `language_endpoint` | Which model narrated and through what. The endpoint is a base URL, empty for in-process backends. The `aut_*` twins are filled only when the agent under test used a separate router. |
 | `duration_s` | Wall clock. |
 | `pain_events_count`, `fear_blocks_count`, `learn_events_count` | Counted from the in-memory log trail. |
 | `llm_summary`, `llm_issues_found`, `llm_recommendations` | The QA-analyst roundup, empty when there was no router or it was skipped. |
 | `apparatus` | Currently `substrate_actions_per_turn`, `null` when unbounded, so a budgeted run and an unbounded one never look identical. |
-| `provenance` | Where the run came from (code stamp, the routers each role ran on). Since 1.3.6 (`provenance_schema` 4) it carries `run_evidence`, the run-evidence stamp, sealed at the end of the run: `sealed`, `clean_sim` and request counts that close (`sent_calls`, `bound_sends`, `derived_calls`, `unverified_requests`). A failed seal stamps `sealed` false, sets every count to `null` and lists its reasons in `diagnostics.seal_problems`. The stamp's other keys start `null` and are set only from what the run can prove; in 1.3.6 most stay `null` ([#1944](https://github.com/dennys246/Maxim/issues/1944)). `aut_model_attribution` says whether the report establishes the model the agent under test ran on: `established` or `not_established`, with the refusals in `aut_model_attribution_reasons` (baseline floors B0b). |
+| `provenance` | Where the run came from (code stamp, the routers each role ran on). Since 1.3.6 (`provenance_schema` 4) it carries `run_evidence`, the run-evidence stamp, sealed at the end of the run: `sealed`, `clean_sim` and request counts that close (`sent_calls`, `bound_sends`, `derived_calls`, `unverified_requests`). A failed seal stamps `sealed` false, sets every count to `null` and lists its reasons in `diagnostics.seal_problems`. The stamp's other keys start `null` and are set only from what the run can prove; in 1.3.6 most stay `null` ([#1944](https://github.com/dennys246/Maxim/issues/1944)). 1.3.7 (`provenance_schema` 5) can fill in more of them: `operator_injections`, a count of operator text and prompt answers; `aut_state_origin`, how the agent's state began (`fresh`, `resumed`, `carried`, `adopted`, `imported`, or `null` when nothing can bind it; `fresh` and `imported` are set only for a run that an experiment harness started, so an ordinary fresh run stamps `null`); `inherited_from`, which binds a resumed run to its prior report; and `end_stores_sha256`. Beside the stamp, `semantic_components` records which semantic components were built and `aut_turn` how each agent turn ended. `aut_model_attribution` says whether the report establishes the model the agent under test ran on: `established` or `not_established`, with the refusals in `aut_model_attribution_reasons` (baseline floors B0b). |
 
 `--report-json PATH` (or `-` for stdout) emits exactly this payload to where a CI pipeline wants it. It
 adds no fields.
@@ -182,8 +183,10 @@ home** (`~/.maxim/memory/`), not a session directory.
 **Resuming** is `maxim --sim ... --resume-sim <session_id>` on the command line, or
 `maxim.imagine(goal, resume="<id>")` in Python. It restores the hippocampus, NAc, EC and ATL snapshots
 into the new run and injects the previous report's summary, issues and recommendations as orchestrator
-context. `aut_scn.json` is written but not restored. A session id that does not match logs a warning
-and starts fresh.
+context. `aut_scn.json` is written but not restored. Since 1.3.7 a session id that is unknown, or a
+prefix that matches several, is an error. An unknown one used to log a warning and start fresh, and
+the newest match used to win
+([#932](https://github.com/dennys246/Maxim/issues/932)).
 
 ## Verifying a run from the log
 
@@ -193,8 +196,10 @@ The recipe the engine's own contributor guide uses:
 MAXIM_LOG_FILE=/tmp/maxim.jsonl maxim --sim "test basic recall" --interactive --sim-max-turns 3
 ```
 
-Then read the JSONL for `ACTION_FOLLOWUP` entries, which are the evidence that a user's answer actually
-re-entered the agent's prompt, and pair it with `MAXIM_BACKEND_TRACE=1` for per-call token and latency
+Then read the JSONL for the `sim_exec` submit lines. `LLM submit: <words>` is a person's input reaching
+the agent's prompt. `LLM submit: followup` is a request with no new input line, most often one answering
+a tool's result, and `LLM submit: <words> (with tool result: <tool>)` is both. Since 1.3.7 there are no
+`ACTION_FOLLOWUP` entries to look for ([#835](https://github.com/dennys246/Maxim/issues/835)). Pair it with `MAXIM_BACKEND_TRACE=1` for per-call token and latency
 data.
 
 ## Related

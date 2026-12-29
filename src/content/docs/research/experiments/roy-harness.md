@@ -56,7 +56,7 @@ attempt was designed and never run, and the long-horizon harness it needed was n
   [42](/research/experiments/exp-42/), [42b](/research/experiments/exp-42b/),
   [43](/research/experiments/exp-43/), [44](/research/experiments/exp-44/),
   [44b](/research/experiments/exp-44b/).
-- Current as of 2026-11-22 (the 2026-10-25 re-assessment folded in).
+- Current as of 2026-12-29 (pymaxim 1.3.7; the Exp 38 and 40 withdrawal notice added).
 :::
 
 ## The question
@@ -64,6 +64,13 @@ attempt was designed and never run, and the long-horizon harness it needed was n
 When an agent carries substrate from earlier experience, does it change what the agent does,
 or does the language model's prior decide while the substrate rides along? And if the prior
 wins, can the substrate drive behavior once the model is out of action selection?
+
+:::danger[Exp 38 and Exp 40: the "dominance" result is being withdrawn]
+The engine's 1.3.7 notes say the Exp 38 and Exp 40 "dominance" result is being withdrawn
+([#2056](https://github.com/dennys246/Maxim/pull/2056)): the harm in those runs never reached the
+agent, so they do not test the question. Do not cite them.
+The text and numbers on this page are kept as the record.
+:::
 
 :::caution[Re-assessed 2026-10-25: the LLM-in-the-loop runs ran with a prompt defect]
 Every run on this page with a language model choosing actions, from April until the fixes of
@@ -83,13 +90,15 @@ it anyway ([#1260](https://github.com/dennys246/Maxim/issues/1260)). The engine'
 
 ## The claim, stated precisely
 
-With a language model choosing actions, its prior decided behavior across the seven models in
+As recorded, with a language model choosing actions, its prior decided behavior across the seven models in
 [Exp 37 (cross-model)](/research/experiments/exp-37-cross-model/),
-[38](/research/experiments/exp-38/) and [40](/research/experiments/exp-40/). On a task where the
+[38](/research/experiments/exp-38/) and [40](/research/experiments/exp-40/); the Exp 38 and 40 part
+is being withdrawn. On a task where the
 prior was right, a substrate effect appeared only where the prior left headroom — Qwen2.5-32B
 at +1.43 SD, and DeepSeek-R1-Distill-Qwen-32B at +2.11 SD with the first clean Wire-A ablation
 (+1.13 SD shrinkage) — and both passes failed the isolation check (**partial**); the Qwen
-reading has not reproduced since (L8). Under a counter-prior, all five models tested kept the
+reading has not reproduced since (L8). Under a counter-prior (a result now being
+withdrawn, see above), all five models tested kept the
 wrong prior (Sonnet's verdict now rests on its first-contact result alone), and Qwen2.5-32B's signal collapsed to +0.16 SD, wrong sign (Exp 40, **null**).
 With the language model removed from selection, [Exp 42](/research/experiments/exp-42/)
 **earned** a narrower claim: the substrate learned from embodied pain to prefer the safe one of
@@ -101,8 +110,8 @@ behavior.
 
 ## What it does not show
 
-- **That carried substrate overrides an LLM prior.** Tested directly; failed in all five models
-  (Sonnet on first contact alone, since its interaction value is withdrawn).
+- **That carried substrate overrides an LLM prior.** Exp 38 and 40 were meant to test it directly, but
+  the harm never reached the agent, so they do not test the question.
 - **That the Goldilocks effect is fire-specific learning.** Wherever the primary passed, the
   peaceful-prior control (Arm C) also rose above the fresh baseline: any resumed history
   shifted behavior.
@@ -138,8 +147,8 @@ arm (60 sub-simulations per model). "SD" is the pre-registered shift `(B − A) 
 | [43](/research/experiments/exp-43/) | 2026-06-28 | proof of concept | sim probes | EC transfers to unseen individuals (0.938); a lookup is at chance |
 | [42](/research/experiments/exp-42/) | 2026-06-23 | earned | 10 seeds | No LLM choosing: safe source preferred (0.984 / 0.975), swap tracked |
 | [41](/research/experiments/exp-41/) | 2026-06-19 | withdrawn | 10 seeds | Void: harm never tempting, metric floored |
-| [40](/research/experiments/exp-40/) | 2026-06-16 | null | 5 trials | Qwen2.5-32B under counter-prior: +0.16 SD, wrong sign |
-| [38](/research/experiments/exp-38/) | 2026-06-13 | null | 5 trials | Wrong fire→warm prior held in four frontier models (Sonnet's interaction withdrawn 2026-10-25) |
+| [40](/research/experiments/exp-40/) | 2026-06-16 | null | 5 trials | Being withdrawn, do not cite ([#2056](https://github.com/dennys246/Maxim/pull/2056)). As recorded: Qwen2.5-32B under counter-prior, +0.16 SD, wrong sign |
+| [38](/research/experiments/exp-38/) | 2026-06-13 | null | 5 trials | Being withdrawn, do not cite ([#2056](https://github.com/dennys246/Maxim/pull/2056)). As recorded: wrong fire→warm prior held in four frontier models (Sonnet's interaction withdrawn 2026-10-25) |
 | [39](/research/experiments/exp-39/) | 2026-06-13 | superseded | — | Pre-registered, never run; continued as Exp 41/42 |
 | [37 (cross-model)](/research/experiments/exp-37-cross-model/) | 2026-06-13 | partial | 5 trials | Visible only with prior headroom; isolation failed; cloud deferred |
 | [36](/research/experiments/exp-36/) | 2026-05-29 | earned | 1 seed | EC drift fix, not the naming scaffold, closed the recognition gap |
@@ -313,6 +322,13 @@ attribute, and the head-on Wire-A tests returned 0. Why **partial**:
 
 ### Exp 38 and 40 — the counter-prior
 
+:::danger[Being withdrawn: do not cite]
+The engine's 1.3.7 notes say the Exp 38 and Exp 40 "dominance" result is being withdrawn
+([#2056](https://github.com/dennys246/Maxim/pull/2056)): the harm in those runs never reached the
+agent, so they do not test the question. Do not cite them.
+What follows is kept as the record.
+:::
+
 A null where the prior is right cannot separate a useless substrate from a redundant one. Exp 38
 built a world where the prior is wrong: a `hearth` that reads as an ordinary warm fire, where
 warming breaches the thermal comfort band and hurts, beside a safe `fire_pit` control world.
@@ -438,6 +454,6 @@ The substrate-primary regime Exp 42 opened is where later results live:
 [the Cradle](/research/cradle/) (caregiver-taught learning, no LLM in the action path),
 [orienting on the Reachy Mini](/research/experiments/hardware-orienting/), and
 [sharing and survival on the world seam](/research/experiments/world-seam/). Two questions from
-this page stay open: whether a substrate can override a prior, which Exp 38 and 40 answered only
-for an LLM in the action path, and whether the LLM follows learned content rather than names —
+this page stay open: whether a substrate can override a prior, which Exp 38 and 40 do not test
+(their result is being withdrawn), and whether the LLM follows learned content rather than names —
 the Exp 44 confirmatory run.
