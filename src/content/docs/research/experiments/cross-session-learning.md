@@ -8,7 +8,7 @@ description: The experiments behind Maxim's headline claim — that substrate pe
 - **Dates:** 2026-04-06 to 2026-05-30 (Exp 37 re-fired 2026-08-21/22; Exp 10 re-run 2026-09-27).
 - **Releases:** the 1.0 research claim.
 - **Experiments covered:** [Exp 63c](/research/experiments/exp-63c/) · [Exp 63b](/research/experiments/exp-63b/) · [Exp 63](/research/experiments/exp-63/) · [Exp 37](/research/experiments/exp-37-graduation/) · [Exp 12](/research/experiments/exp-12/) · [Exp 10](/research/experiments/exp-10/) · [B2](/research/experiments/behavioral-convergence-exp2/) · [B3](/research/experiments/behavioral-convergence-exp3-tier2/) · [B4](/research/experiments/behavioral-convergence-exp4-tier3/) · [Hippocampal recall](/research/experiments/hippocampal-recall-run-notes/) · [Temporal credit](/research/experiments/temporal-credit-validation/)
-- **Current as of 2026-12-17** (pymaxim 1.3.6).
+- **Current as of 2026-12-29** (pymaxim 1.3.7). No status moved in 1.3.7; Exp 37 (T1-2) stays stale. Runs made with 1.3.7 are [not comparable with older ones](/research/evidence/#comparing-runs-across-137).
 :::
 
 ## The question
@@ -44,9 +44,10 @@ separate it from the LLM's prior.
 ## What it does not show
 
 - **Not weight modification.** No parameter is trained, adapted or fine-tuned.
-- **Not a guarantee that recalled context changes behaviour.** This is the "1.0 finding":
-  strong LLM priors often dominate the substrate signal. A recalled memory can sit in the
-  prompt and change nothing, because the base model already had a strong opinion. The
+- **Not a guarantee that recalled context changes behaviour.** A recalled memory can
+  sit in the prompt and change nothing. The 1.0 result once cited for this, that strong LLM priors
+  dominate the substrate signal (Exp 38 and 40), is being withdrawn: the harm in those runs never
+  reached the agent, so do not cite it ([#2056](https://github.com/dennys246/Maxim/pull/2056)). The
   hippocampal recall run was once cited as showing this directly; its behavioural half is
   withdrawn ([below](#memory-recall-under-interference-hippocampal-recall)).
 - **Not independent behavioural drive.** Exp 37's isolation arm failed on every model where
@@ -296,7 +297,9 @@ run. The provisional SCN temporal-coupling tag rests on nothing here.
 The question Exp 37 could not settle — does carried substrate move behaviour independently of
 the LLM's prior? — moved to the [Roy harness](/research/experiments/roy-harness/) page. With
 the LLM in the action path and given a *wrong* prior, the prior won on every model
-([Exp 38](/research/experiments/exp-38/)); with the LLM removed from action selection, the
+([Exp 38](/research/experiments/exp-38/); that result is being withdrawn, because the harm in those
+runs never reached the agent, so do not cite it:
+[#2056](https://github.com/dennys246/Maxim/pull/2056)); with the LLM removed from action selection, the
 substrate earned a narrower claim, discriminating a safe from a harmful source
 ([Exp 42](/research/experiments/exp-42/)). Cross-session persistence of a *learned want* was
 later read out on a physical robot ([Exp 53b](/research/experiments/exp-53/),

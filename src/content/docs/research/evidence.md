@@ -61,7 +61,7 @@ learner.
 | [Pooling partial learners](#pooling-partial-learners--faster-per-participant-at-a-total-experience-cost) | partial | not measured | [Exp 57](/research/experiments/exp-57/) | 20 cohorts per rung | [World seam](/research/experiments/world-seam/) |
 | [Carried memory shifts an LLM-driven agent's behaviour](#carried-memory-shifts-an-llm-driven-agents-behaviour) | stale since 2026-10-02 (was partial) | not measured (owed in its re-run) | [Exp 37](/research/experiments/exp-37-graduation/) | 5 trials, four models | [Cross-session recall](/research/experiments/cross-session-learning/) |
 | [What a carried drive is worth](#what-a-carried-drive-is-worth-the-r3-benchmark) | reference (nothing graduated) | — | [R3](/research/experiments/r3/) | 12 agents × 5 arms | [World seam](/research/experiments/world-seam/) |
-| Carried substrate overrides a contrary LLM prior | null | — | [Exp 38](/research/experiments/exp-38/), [Exp 40](/research/experiments/exp-40/) | five models (four in Exp 38, one in Exp 40); Sonnet's interaction withdrawn 2026-10-25 | [Roy harness](/research/experiments/roy-harness/) |
+| Carried substrate overrides a contrary LLM prior | null | — | [Exp 38](/research/experiments/exp-38/), [Exp 40](/research/experiments/exp-40/) | five models (four in Exp 38, one in Exp 40); Sonnet's interaction withdrawn 2026-10-25. **Being withdrawn, do not cite** ([#2056](https://github.com/dennys246/Maxim/pull/2056)) | [Roy harness](/research/experiments/roy-harness/) |
 | A shared want generalizes to a new layout | null | — | [R1](/research/experiments/r1/) | structural (no campaign) | [World seam](/research/experiments/world-seam/) |
 | The world's own drives move behaviour | null | — | [R2](/research/experiments/r2/) | premise check | [World seam](/research/experiments/world-seam/) |
 | "Dark means danger" can be learned | null (blocked at the instrument) | — | [Exp 58](/research/experiments/exp-58/) | dry run | [World seam](/research/experiments/world-seam/) |
@@ -133,6 +133,15 @@ gets the enrichment pipeline and thought gate
 ([#1858](https://github.com/dennys246/Maxim/issues/1858)), which the Exp 60, 61 and 62 runs were
 measured without. A re-run of those rows checks out the commit before #1858; a run on these paths is
 a new measurement.
+
+### Comparing runs across 1.3.7
+
+1.3.7 moves no status either: T1-16 stays EARNED (narrow), T1-2 is stale, and T1-13, T1-14 and T1-15
+stay partial. New runs are not comparable with old ones in three ways:
+
+- The same `--seed` gives a different sequence ([#1305](https://github.com/dennys246/Maxim/issues/1305)).
+- Prompts now carry tool results ([#2057](https://github.com/dennys246/Maxim/issues/2057)).
+- Claude token totals now include cache reads and writes ([#2053](https://github.com/dennys246/Maxim/issues/2053)).
 
 ## The claims
 
@@ -460,7 +469,8 @@ current claim. 1.3.2, 1.3.3, 1.3.4 and 1.3.5 each shipped with the row stale und
 owner exception that covers that one release (for 1.3.5, `release-1.3.5-T1-2`). 1.3.6 ships it
 stale under `release-1.3.6-T1-2`, the first clause under the owner's standing rule for 1.3.x
 patches: until 1.4.0, a patch that moves no ledger row and makes no new behavioural claim may ship
-with T1-2 stale, as long as the README, this site and the release notes all show it stale. Its re-run is a new
+with T1-2 stale, as long as the README, this site and the release notes all show it stale. 1.3.7 ships
+it stale under `release-1.3.7-T1-2`, on the same rule. Its re-run is a new
 dose-response experiment, with the language-model floors beside it, Stage B4 of the
 [baseline floors plan](https://github.com/dennys246/Maxim/blob/main/docs/plans/baseline_floors.md),
 planned before 1.4.0; 1.4.0 waits for it.
@@ -499,6 +509,13 @@ agents, one unrescued submersion each on a depth-calibrated gauntlet. Median tim
 ## Where it didn't hold up
 
 The most useful results here are the negative ones, and they bound the whole project.
+
+:::caution[The result below is being withdrawn]
+The engine's 1.3.7 notes say the Exp 38 and Exp 40 "dominance" result is being withdrawn
+([#2056](https://github.com/dennys246/Maxim/pull/2056)): the harm in those runs never reached the
+agent, so they do not test the question. Do not cite them.
+The text is kept as the record.
+:::
 
 **Carried substrate does not override a strong contrary LLM prior.** In a world where the
 prior is *wrong* — a hearth whose warming action hurts — agents carrying cross-session pain
@@ -571,7 +588,7 @@ carries its record.
 - **Never run — temporal credit validation.** Protocol shipped, never executed; no result ([record](/research/experiments/temporal-credit-validation/)).
 - **2026-05-12 to 2026-05-28 — the Roy nulls.** Roy-1a and Roy-1b ([Exp 16](/research/experiments/exp-16/), [17](/research/experiments/exp-17/)) wrote substrate that never changed behaviour; [19](/research/experiments/exp-19/), [21](/research/experiments/exp-21/), [23](/research/experiments/exp-23/), [27](/research/experiments/exp-27/), [30](/research/experiments/exp-30/), [32](/research/experiments/exp-32/), [33](/research/experiments/exp-33/) and [34](/research/experiments/exp-34/) are nulls in the same line ([Roy harness](/research/experiments/roy-harness/)).
 - **2026-06-13 — Exp 39 superseded without being run** ([Exp 39](/research/experiments/exp-39/)).
-- **2026-06-13 / 2026-06-16 — prior dominance, null.** [Exp 38](/research/experiments/exp-38/), [Exp 40](/research/experiments/exp-40/).
+- **2026-06-13 / 2026-06-16 — prior dominance, null; being withdrawn.** [Exp 38](/research/experiments/exp-38/), [Exp 40](/research/experiments/exp-40/). The harm in those runs never reached the agent, so they do not test the question. Do not cite them ([#2056](https://github.com/dennys246/Maxim/pull/2056)).
 - **2026-06-19 — Exp 41 withdrawn (void).** Could not isolate exploration and its metric floored ([Exp 41](/research/experiments/exp-41/)).
 - **2026-07-16 — Exp 45 sensor-characterization finding retracted** as a head-frame bug artifact ([Exp 45](/research/experiments/exp-45/)).
 - **2026-07-28 / 2026-08-11 — Exp 44 exploratory, not a result.** Modest N; the [44b pilot](/research/experiments/exp-44b/) (one seed per arm) found a name-mismatched transplant control and two axes encoding the same pair; the confirmatory run is not frozen ([Exp 44](/research/experiments/exp-44/)).
@@ -596,9 +613,10 @@ carries its record.
 - **2026-10-15 — Exp 61 and Exp 62 floor matched, by argument.** Both rest on Exp 60's fear, and their floors match by construction; both moved to partial. Their ablation results stand ([the floors](#the-floors-the-first-comparison-with-a-no-bio-learner)).
 - **2026-10-15 — two simulator defects in narrator-driven runs from 2026-04-03 until the fixes (2026-10-15/16 UTC).** The narrator saw delivery receipts instead of the agent's words ([#1261](https://github.com/dennys246/Maxim/issues/1261)), and the agent was told `respond` was unavailable, with a follow-up each time it used it anyway ([#1260](https://github.com/dennys246/Maxim/issues/1260)). Both are fixed ([#1289](https://github.com/dennys246/Maxim/pull/1289), [#1299](https://github.com/dennys246/Maxim/pull/1299)). Exp 12's Acting Coach count ("3 respond hits against 1") counted `respond` calls by an agent told `respond` was unavailable, so it reflects that contradiction and the extra follow-ups, not only the coach. Its ledger row (T3-11) was already dropped on 2026-08-30. A re-assessment of every affected claim is open ([#1301](https://github.com/dennys246/Maxim/issues/1301)).
 - **2026-10-25 — Exp 63 stale.** 1.3.4 replaced the recall ranker and the memory record shape, firing the cross-session persistence row's re-run trigger ([above](#cross-session-memory-persistence)).
-- **2026-10-25 — narrator-driven evidence re-assessed** ([#1301](https://github.com/dennys246/Maxim/issues/1301), [record](https://github.com/dennys246/Maxim/blob/v1.3.4/docs/experiments/narrator_defects_reassessment.md)), after the two simulator defects of 2026-10-15. No ledger row changes status. **Withdrawn until re-run on the fixed path ([#1461](https://github.com/dennys246/Maxim/issues/1461)):** Exp 12's "3 respond hits vs 1", Exp 32's "respond tripled", Exp 18's `respond` shift, the hippocampal-recall "behavioural recall fails", sem_tool_discovery_s1's "affordances from turn 1", and Exp 38 Sonnet's interaction and ablation values. The 1.0 "dominance across four models" now reads: dominance at GPT-4o, DeepSeek-V3 and R1; Sonnet's verdict rests on first-contact over 3 of 5 arm-A deceptive trials. **Bounded**, each with a new caveat in the record: the Exp 37 Goldilocks map, Exp 38's dominance at GPT-4o, DeepSeek-V3 and R1, Exp 40, the Exp 44 counterfactual, Exp 12's "7/7 recalled", the 2026-08-18 heartbeat records, Roy-1a/3, Exp 30/33/34, Exp 18's non-`respond` tool shift, Exp 11/08/e0, and limits L6 (the prompt line only) and L8's drift comparison.
+- **2026-10-25 — narrator-driven evidence re-assessed** ([#1301](https://github.com/dennys246/Maxim/issues/1301), [record](https://github.com/dennys246/Maxim/blob/v1.3.4/docs/experiments/narrator_defects_reassessment.md)), after the two simulator defects of 2026-10-15. No ledger row changes status. **Withdrawn until re-run on the fixed path ([#1461](https://github.com/dennys246/Maxim/issues/1461)):** Exp 12's "3 respond hits vs 1", Exp 32's "respond tripled", Exp 18's `respond` shift, the hippocampal-recall "behavioural recall fails", sem_tool_discovery_s1's "affordances from turn 1", and Exp 38 Sonnet's interaction and ablation values. The 1.0 "dominance across four models" now reads: dominance at GPT-4o, DeepSeek-V3 and R1; Sonnet's verdict rests on first-contact over 3 of 5 arm-A deceptive trials (that whole result is now being withdrawn, [#2056](https://github.com/dennys246/Maxim/pull/2056)). **Bounded**, each with a new caveat in the record: the Exp 37 Goldilocks map, Exp 38's dominance at GPT-4o, DeepSeek-V3 and R1, Exp 40, the Exp 44 counterfactual, Exp 12's "7/7 recalled", the 2026-08-18 heartbeat records, Roy-1a/3, Exp 30/33/34, Exp 18's non-`respond` tool shift, Exp 11/08/e0, and limits L6 (the prompt line only) and L8's drift comparison.
 - **2026-11-07 — Exp 63b NOT SHOWN.** The re-run on the new ranker met every gate except a decisive turn, so the row was not raised ([Exp 63b](/research/experiments/exp-63b/)).
 - **2026-11-13 / 2026-11-16 — Exp 63c PASS; cross-session persistence earned again (narrow)**, by an owner reading of BF2 ([above](#cross-session-memory-persistence)).
+- **2026-12-29 — Exp 38 and Exp 40 "dominance" being withdrawn.** The 1.3.7 notes say the harm in those runs never reached the agent, so they do not test the question; do not cite them ([#2056](https://github.com/dennys246/Maxim/pull/2056), [above](#where-it-didnt-hold-up)).
 - **Undated — the original cradle-mother design superseded.** Its intrinsic "centeredness drive" oriented the infant at 1.000 with no mother present ([the Cradle](/research/cradle/)).
 
 ## Not shipped, not claimed

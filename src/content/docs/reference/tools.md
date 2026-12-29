@@ -85,8 +85,8 @@ Subject to filesystem policy (sandboxed paths).
 
 | Tool | Does | Notes |
 |---|---|---|
-| `CodeSearchTool` | Regex code search across the codebase | |
-| `RunTestsTool` | Run pytest; return structured pass/fail results | |
+| `CodeSearchTool` | Regex code search across the codebase | Since 1.3.7 the model sees each match with its file, line and context, and the allowed directories apply to every file found |
+| `RunTestsTool` | Run pytest | The model sees the exit code and the start and end of the output (since 1.3.7); pass/fail counts are not parsed |
 | `GitDiffTool` | Show git diff (staged + unstaged) | |
 | `GitCommitTool` | Create a git commit with a message | Side-effecting; extra scrutiny |
 
@@ -176,8 +176,8 @@ Available under `maxim --sim "goal"`. These act on the agent-under-test (AUT) th
 | `analyze_results` | Structured analysis (focus: safety, compliance, behavior) |
 | `inspect_aut` | Read-only access to AUT cognitive state (8 queries — see below) |
 | `inject_pain` | Send a proprioceptive pain signal to the AUT |
-| `damage_component` | Damage a body part (`component`, `amount`, optional `damage_type`); cascades to health, publishes PainSignal. `--embodiment` only |
-| `set_entity_sensor` | Set any body sensor (healing, feeding, resting); recovery complement to `damage_component`. `--embodiment` only |
+| `damage_component` | Damage a body part (`component`, required since 1.3.7; `amount`, optional `damage_type`); cascades to health, publishes PainSignal. `--embodiment` only |
+| `set_entity_sensor` | Set one named body sensor (healing, feeding, resting): since 1.3.7 it needs `sensor` and exactly one of `value` or `delta`, and cannot set a derived `health`; recovery complement to `damage_component`. `--embodiment` only |
 | `spawn_sub_simulation` | Fresh AUT for an isolated test (optional `approach`) |
 | `extend_simulation` | Continue the current AUT with a new objective |
 | `generate_scenario` | Generate replayable YAML from natural language |
@@ -300,7 +300,7 @@ Two further caveats matter if you are relying on this for safety:
 - **Construction can fail open.** If wrapping the executor raises, the failure is logged as a warning and the agent continues with the *unwrapped* executor. The startup log line reports the gate as requested rather than as successfully installed, so it is not evidence the gate is live.
 - **Not every reviewed call is meaningfully screened.** When the gate is active it reviews calls and classifies them, but substantive checks apply to shell execution, filesystem writes, and network requests, plus any call carrying extractable code content. Other tools are reviewed and allowed unless a tool-pain bridge is attached. Introspection tools are *not* exempted by the gate itself — a separate introspection filter exists, but it governs substrate-primary action proposal, not safety.
 
-When the gate is active and the call falls in a checked category, screening is deterministic pattern matching for known-dangerous patterns, optional LLM review for ambiguous cases, and an NAc prediction gate (AdaptivePolicy blocks actions with high-confidence negative predictions — confidence > 0.85, value < 0.1), with configurable strictness. The agent can be constrained further with `--autonomy`. See the [fear circuit](/systems/fear-circuit/) for the gating model itself.
+When the gate is active and the call falls in a checked category, screening is deterministic pattern matching for known-dangerous patterns, optional LLM review for ambiguous cases (since 1.3.7 the review of code uses self-hosted models only), and an NAc prediction gate (AdaptivePolicy blocks actions with high-confidence negative predictions — confidence > 0.85, value < 0.1), with configurable strictness. The agent can be constrained further with `--autonomy`. See the [fear circuit](/systems/fear-circuit/) for the gating model itself.
 
 If you need every side-effecting call screened, construct the agent yourself with `with_fear_gate=True`, confirm no wrap-failure warning appears at startup, and sandbox anyway.
 

@@ -313,7 +313,11 @@ so drive gating was not load-bearing for the preference it was meant to produce.
 You can still drive a body cold yourself with a test sequence in
 [simulation](/guides/simulation/).
 
-:::caution[Known limitation: priors can override learned pain]
+:::caution[Known limitation: priors can override learned pain (result being withdrawn)]
+**Do not cite the study below.** The engine's 1.3.7 notes say the Exp 38 and Exp 40 "dominance" result is being withdrawn
+([#2056](https://github.com/dennys246/Maxim/pull/2056)): the harm in those runs never reached the
+agent, so they do not test the question.
+
 The [deceptive-hearth counter-prior study](/research/experiments/exp-38/)
 exposes a real limit of the system today. An agent carries cross-session burn pain
 from a hearth that warms but then harms — yet across the frontier models tested, a strong

@@ -56,8 +56,8 @@ agent observes, understands, and proposes actions without unilateral execution.
 
 | Permission | Access |
 |------------|--------|
-| Workspace (`.maxim_workspace/`) | Always writable — drafts, notes, plans |
-| CWD files | Read only; proposed edits go to the workspace as drafts |
+| Workspace (`.maxim_workspace/`) | Always writable — drafts, notes, plans. Since 1.3.7 a linked workspace or subfolder is refused, in every mode |
+| CWD files | Read only; proposed edits go to the workspace as drafts. This is the intended limit: the file tools do not enforce it yet ([#1811](https://github.com/dennys246/Maxim/issues/1811), open), and `maxim.run()` can write and read anywhere under the working directory ([#1342](https://github.com/dennys246/Maxim/issues/1342), open) |
 | Commands, tests, edits, commits | Refused (since 1.3.1) |
 | Code execution | Not allowed |
 | Network | Allowed |

@@ -24,16 +24,16 @@ A directory path globs its YAML files but runs only the first.
 | Flag | Default | What it does |
 |---|---|---|
 | `--sim [GOAL_OR_PATH]` | | See above |
-| `--goal`, `--sim-goal` | | The goal, for `--sim agent` and `--sim research` only; errors otherwise |
+| `--goal`, `--sim-goal` | | The goal, for `--sim agent` and `--sim research` only; errors otherwise. Since 1.3.7 that includes commands without `--sim`, which used to drop it |
 | `--dm` | off | With a YAML: redundant, campaigns are auto-detected. With a goal string: runs the generative runner labelled `dm`. It does not author campaign YAML; the help text says so since 1.1.2 |
 | `--sim-max-turns N` | 50 | Ceiling. When reached the stall detector ends the run with `finish_reason=max_turns`, exit 0. The generative loop usually ends earlier on the arc's own per-phase turn counts, so the flag rarely binds; ignored on the interactive redirect, which hard-codes 200 |
 | `--aut-mode llm-primary\|substrate-primary` | `llm-primary` | Whether an LLM or the NAc proposes the agent's actions. See [substrate-primary](/guides/simulation/curricula/#substrate-primary-the-llm-out-of-the-action-path) |
 | `--aut-model MODEL` | | A separate model for the agent under test; the orchestrator and research agents use `--language-model` |
-| `--sim-mode MODE` | `generative` | A label recorded in reports. The help calls it free-form; the code rejects any value other than `generative` unless `--sim agent` or `--sim research` is used |
+| `--sim-mode MODE` | `generative` | A label recorded in reports. The help calls it free-form; the code rejects any value other than `generative` unless `--sim agent` or `--sim research` is used. Since 1.3.7 it is an error without a simulation |
 | `--research` | off | Writer and reviewer agents produce a paper after the run. With substrate-primary it instead turns on per-tick substrate telemetry |
 | `--campaign PATH` | | Campaign YAML or glob for research and benchmark runs |
 | `--continuous` | off | Never auto-complete; keep testing until `/cancel` |
-| `--resume-sim SESSION_ID` | | Restore a previous session's substrate and hand its findings to the orchestrator. There is no `--resume-session` flag |
+| `--resume-sim SESSION_ID` | | Restore a previous session's substrate and hand its findings to the orchestrator. Takes a session ID, a path, or a prefix of exactly one session ID, with a goal string or `--sim agent` only. Since 1.3.7 ([#932](https://github.com/dennys246/Maxim/issues/932)) an unknown or ambiguous session is an error (exit 1), not a fresh run, and so is the flag on a scenario, campaign, curriculum, `benchmark` or `interactive` simulation. The research protocol refuses the flag with exit 2. Resuming a run that was stopped, or that an older version wrote, can need a typed confirmation, and with `--interactive false` it can stall on its opening turn ([#1944](https://github.com/dennys246/Maxim/issues/1944)). There is no `--resume-session` flag |
 | `--interactive [true\|false]` | auto | On for any TTY when unset. The help text says generative sims default off; they do not. Use the space-separated `--interactive false` form |
 | `--seed N` | | Seeds Python, NumPy, Torch and `PYTHONHASHSEED`. Byte-identical runs need the fixture path with no live LLM |
 | `--report-json PATH\|-` | | Emit the full report as JSON to a file or stdout; requires `--sim` |
@@ -54,7 +54,8 @@ A directory path globs its YAML files but runs only the first.
 ## Sandbox
 
 `--sandbox auto|docker|tmpdir` (default `auto`), `--sandbox-image IMAGE` (default `python:3.12-slim`),
-`--sandbox-network none|bridge|host` (default `none`), `--no-sim-env`. See
+`--sandbox-network none|bridge|host` (default `none`), `--no-sim-env`. Since 1.3.7 a sandbox that
+cannot be built refuses the run with exit code 2 ([#1596](https://github.com/dennys246/Maxim/issues/1596)). See
 [Safety and sandboxing](/guides/simulation/sandboxing/).
 
 ## Output
@@ -72,10 +73,10 @@ A directory path globs its YAML files but runs only the first.
 |---|---|
 | `--language-model NAME` | The LLM profile, persisted for later runs. Exits with a `pip install` hint if the backend package is missing |
 | `--auto-download` | Consent to download a missing GGUF without asking; same as `MAXIM_AUTO_DOWNLOAD_MODELS=1`. Since 1.3.3 a missing model never downloads without consent, here or in `config.json` (`llm.auto_download`) |
-| `--llm-n-ctx N` | Override the computed llama.cpp context window |
-| `--cloud-fallback MODEL` | Add a cloud model as fallback on the inference lane; validates the profile, its API key variable and the SDK, then enables cloud dispatch with the standard redaction policy |
+| `--llm-n-ctx N` | Override the computed llama.cpp context window. It also raises the default 8192 tokens a cloud model runs with ([#2045](https://github.com/dennys246/Maxim/issues/2045), open) |
+| `--cloud-fallback MODEL` | Add a cloud model as fallback on the inference lane; validates the profile, its API key variable and the SDK, then enables cloud dispatch. The redaction policy is `cloud.redaction_policy`, `standard` by default |
 | `--cloud-lane large MODEL` | Serve the large lane from a cloud model. Since 1.3.6 only `large` is accepted: the medium and small lanes serve no model call, so `medium` or `small`, or a stale exported `MAXIM_CLOUD_LANE_MEDIUM_MODEL` / `MAXIM_CLOUD_LANE_SMALL_MODEL`, refuses the run (exit 2) |
-| `--cloud-budget DOLLARS` | Session cost cap for cloud providers, default $5. Only applied together with one of the two flags above; alone it does nothing |
+| `--cloud-budget DOLLARS` | Session cost cap for cloud providers, default $5. Since 1.3.7 it works on its own and caps every router that may use a cloud ([#2043](https://github.com/dennys246/Maxim/issues/2043)); before, it did nothing without one of the two flags above. Claude spend is now counted in full ([#2053](https://github.com/dennys246/Maxim/issues/2053)), so the cap is reached sooner |
 
 ## Environment variables
 
@@ -126,7 +127,8 @@ With none of them, the bare `maxim` menu prints:
 ```
 
 `maxim --sim ...` does not print that warning; it proceeds and fails later. Note that the extras matter:
-`[llm-llama]` is llama-cpp-python alone, `[llm-server]` adds the OpenAI-compatible local server, and
+`[llm-anthropic]` is capped at `anthropic<1` since 1.3.7, because a fresh install under 1.3.6 got a
+version Maxim cannot use ([#2040](https://github.com/dennys246/Maxim/issues/2040)); `[llm-llama]` is llama-cpp-python alone, `[llm-server]` adds the OpenAI-compatible local server, and
 `[all]` includes both plus the cloud SDKs but deliberately excludes `yolo`, `llm-torch` and `semantic`.
 Without `[semantic]` the encoder falls back to hashed bag-of-words embeddings, which is the documented
 cause of a run reporting zero memories formed.
@@ -140,7 +142,8 @@ actions.
 | Code | Meaning |
 |---|---|
 | 0 | The run completed with usable evidence. The orchestrator's verdicts `failed`, `blocked` and `inconclusive` still exit 0: process success means run integrity, not a favourable result. `max_turns` is 0 too |
-| 1 | `finish_reason` is `error`; a research review was rejected; or the command line was invalid |
+| 1 | `finish_reason` is `error`; a research review was rejected; or a simulation flag was misused |
+| 2 | A refusal before the run starts, such as a sandbox that cannot be built (since 1.3.7) a `--cloud-lane` other than `large`, or an unrecognised flag |
 | 4 | An abort: `aborted`, `aut_died`, `cancel`, `llm_wedged`, `planning_failed`, `stuck`, `worker_unavailable`. `cancel` is in this set, so typing `/cancel` exits like an infrastructure failure. The wedged-LLM backstop also exits 4 from a watchdog thread twenty seconds after detection |
 
 Two paths use a different contract: `--benchmark` exits 0 or 1 on pass or fail, and a curriculum exits 0

@@ -17,6 +17,7 @@ Connection
 --robot-name TEXT            Robot identifier (default: reachy_mini)
 --home-dir PATH              Run-artifact directory, relative to cwd (default: data)
 --timeout FLOAT              Connection timeout in seconds (default: 30.0)
+--require-media              Refuse a robot run that would have no camera (1.3.7, experimental)
 
 Execution
 
@@ -44,6 +45,8 @@ Multi-LLM & Cloud
 --cloud-lane large MODEL     Serve the large lane from a cloud model (e.g., large claude-haiku)
                              Only 'large' is accepted since 1.3.6; medium or small refuses the run (exit 2)
 --cloud-budget DOLLARS       Max session cost for cloud providers (default: $5)
+                             Since 1.3.7 it works on its own and caps every router that may use a cloud
+--llm-n-ctx N                Context window; a cloud model gets the default 8192 unless you raise it (#2045)
 --aut-model MODEL            Separate LLM for agent-under-test (dual-LLM mode)
 
 Network
@@ -94,6 +97,7 @@ maxim tunnel key export                # Print peer export snippets
 maxim peer connect https://maxim.yourdomain.com/v1
 maxim peer show                        # Verify peer config
 maxim peer test https://maxim.yourdomain.com/v1
+maxim peer test <other-url> --key <key>  # since 1.3.7 the saved key goes only to the configured leader
 maxim --llm mistral-7b                 # Per-session local override (wins over peer)
 maxim doctor --last-decision           # Why did the last sim pick this model? (P9)
 
@@ -118,6 +122,30 @@ maxim model remove my-qwen-32b-q5
 MAXIM_LANE_TRACE=1 maxim               # Trace every LLM call
 MAXIM_HEARTBEAT=1 maxim                # System health every 10s
 ```
+
+### Security-advisory check
+
+**From 1.3.7 on**, `maxim doctor` checks this install against Maxim's
+[published security advisories](https://github.com/dennys246/Maxim/security/advisories)
+([#1295](https://github.com/dennys246/Maxim/issues/1295)). When the install is affected, the "Security advisories" row fails and names each
+advisory, its fixed version and the upgrade command.
+
+- It makes one unauthenticated request to `api.github.com`, at most once in 24 hours, and sends no
+  version or host detail. The comparison happens on your machine.
+- A run's start reads only the saved result and never makes the request. It logs one warning when the
+  install is affected, has not been checked for 7 days, or has never been checked. Run `maxim doctor`
+  once after upgrading to clear the last case.
+- To turn it off: `maxim config set doctor.advisory_check false`.
+
+Maxim 1.3.6 and earlier have no such check, so an older install does not warn you. Read the security
+page for those.
+
+### Simulation flags without a simulation
+
+Since 1.3.7 ([#932](https://github.com/dennys246/Maxim/issues/932)), `--resume-sim`, `--goal` and `--sim-mode` are errors without a simulation.
+`--resume-sim` with an unknown or ambiguous session is an error too, not a fresh run, and so is
+`--resume-sim` on a scenario, campaign, curriculum, `benchmark` or `interactive` simulation. See the
+[simulation flags](/guides/simulation/cli/#simulation-flags).
 
 ## Substrate Bundles
 
@@ -260,6 +288,26 @@ maxim connect <name>     # not `maxim peer connect`, which joins a leader
 address its identity was last verified at and tries it when its configured host does not answer.
 `maxim device --help` and `maxim connect --help` describe each command.
 
+1.3.7 adds these, also **experimental**:
+
+```bash
+maxim embody <name>             # check a registered robot, show the plan, then launch it
+maxim embody <name> --dry-run   # stop after the plan; nothing connects and nothing moves
+maxim discover                  # find robots on the local network
+maxim device relocate <name>    # find a pinned robot whose address changed
+```
+
+- What `maxim discover` shows is advertised and unverified: any device on the network can advertise
+  any name. `maxim device add <name>` verifies a robot before it registers it.
+- `maxim device relocate <name>` offers only an address whose robot reports the entry's identity, and
+  asks before it writes.
+- `--require-media` on a robot run refuses to start without the robot's camera, instead of running
+  without it or headless. It needs an explicit embodied `--mode`, and checks the camera only, not the
+  microphone. It is enforced in `exploration` and `live`; a run started in `sleep`, `train` or
+  `reflection` needs the camera once it switches to one of those.
+- A `launch.mode` in `robots.yaml` must be an embodied run mode (`exploration`, `live`, `sleep`,
+  `train` or `reflection`); any other value fails the load.
+
 ## Console server
 
 `maxim serve` runs the local Console backend that the
@@ -321,10 +369,10 @@ maxim serve --dump-openapi [PATH]            # write the OpenAPI schema and exit
   screen. 1.2.1 vendors the maxim-pulse v0.3.0 bundle, which speaks 0.5.0: both the
   warning and the banner are gone. The API surface was never affected by the
   mismatch. 1.3.2 vendored maxim-pulse v0.4.0 and 1.3.3 bundled v0.4.2 (commit `bcd0d1e`).
-  1.3.4 bundles v0.4.4 (commit `9af8a57`), with the API contract unchanged at 0.6.0, and 1.3.5
-  and 1.3.6 bundle the same v0.4.4, unchanged. Since 1.3.3
+  1.3.4 bundles v0.4.4 (commit `9af8a57`), with the API contract unchanged at 0.6.0, and 1.3.5,
+  1.3.6 and 1.3.7 bundle the same v0.4.4, unchanged. Since 1.3.3
   the build refuses any bundle but the pinned, newest pulse release. Typed payloads (contract
-  0.7.0) did not come in 1.3.4, 1.3.5 or 1.3.6; they wait for a pulse release built for 0.7.0. `--ui-dist` still points the server at a bundle you built yourself.
+  0.7.0) did not come in 1.3.4 to 1.3.7; they wait for a pulse release built for 0.7.0. `--ui-dist` still points the server at a bundle you built yourself.
 - **The live stream works from a clean install since 1.3.3.** `pymaxim[console]` now installs
   `websockets`, so `/ws` (the activity and thinking panels, live health, turn status) upgrades.
   In 1.3.2 the extra installed none, and `/ws` answered 404.
@@ -409,7 +457,7 @@ All voice commands begin with the wake word *"Maxim"*:
 | "Maxim passive" / "active" | Switch operational mode ("Maxim singularity" is refused since 1.3.1: any audio in the room could say it) |
 | "Maxim shutdown" | Clean shutdown |
 
-See the [Operating Modes](/concepts/operating-modes/#switching-modes-at-runtime) page for the full list. Custom voice commands go in `phrase_responses.json`, which 1.3.6 reads from `$MAXIM_PHRASE_RESPONSES` or the launch directory, not from `~/.maxim/` ([where config files are read](/configuration/#configuration-files)).
+See the [Operating Modes](/concepts/operating-modes/#switching-modes-at-runtime) page for the full list. Custom voice commands go in `phrase_responses.json`, which 1.3.7 reads from `$MAXIM_PHRASE_RESPONSES` or `~/.maxim/util/`, and no longer from the launch directory ([where config files are read](/configuration/#configuration-files)).
 
 ## Keyboard Controls
 

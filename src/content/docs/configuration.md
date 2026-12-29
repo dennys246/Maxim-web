@@ -7,24 +7,29 @@ This page covers where Maxim keeps its configuration and data, and how to change
 
 ## Configuration Files
 
-Most configuration lives in `~/.maxim/` (override with `$MAXIM_DATA_HOME`). The voice and
-keyboard response files are the exception: they are read from the directory Maxim was started
-in. Each file is read from the first place in its list that has it:
+Most configuration lives in `~/.maxim/` (override with `$MAXIM_DATA_HOME`). Each file is read
+from the first place in its list that has it:
 
-| File | Purpose | Read from (pymaxim 1.3.6) |
+| File | Purpose | Read from (pymaxim 1.3.7) |
 | --- | --- | --- |
 | `llm.json` | LLM model selection, quantization, per-mode response sizing | `~/.maxim/config/llm.json` |
 | `robots.yaml` | Robot connection settings (type, name, timeout) | `~/.maxim/robots.yaml` |
-| `whisper.json` | Audio transcription settings (model size, compute type) | `$MAXIM_WHISPER_CONFIG`, then `~/.maxim/util/whisper.json`, then `./whisper.json` |
-| `phrase_responses.json` | Voice command mappings ("Maxim sleep" → sleep mode) | `$MAXIM_PHRASE_RESPONSES`, then `./data/util/phrase_responses.json`, then `./phrase_responses.json` |
-| `key_responses.json` | Keyboard shortcut bindings | `$MAXIM_KEY_RESPONSES`, then `./data/util/key_responses.json`, then `./key_responses.json` |
+| `whisper.json` | Audio transcription settings (model size, compute type) | `$MAXIM_WHISPER_CONFIG`, then `~/.maxim/util/whisper.json` |
+| `phrase_responses.json` | Voice command mappings ("Maxim sleep" → sleep mode) | `$MAXIM_PHRASE_RESPONSES`, then `~/.maxim/util/phrase_responses.json` |
+| `key_responses.json` | Keyboard shortcut bindings | `$MAXIM_KEY_RESPONSES`, then `~/.maxim/util/key_responses.json` |
 
-`./` is the directory Maxim was started in. Since 1.3.5 Maxim no longer reads `./robots.yaml`,
-`./llm.json` or `./data/util/llm.json` from there, and logs a warning naming an `llm.json` it
-ignores. The response files have no `~/.maxim/` location yet, and `whisper.json` still falls
-back to `./whisper.json`: a file planted in the launch directory can change them
-([#1825](https://github.com/dennys246/Maxim/issues/1825), open). To keep a response file out of
-the launch directory, point the environment variable at it.
+**None of these is read from the directory Maxim was started in.** Since 1.3.5 that holds for
+`robots.yaml` and `llm.json`, and since 1.3.7 for the response and transcription files too
+([#1825](https://github.com/dennys246/Maxim/issues/1825), fixed in 1.3.7). A response or transcription file left in the launch
+directory is ignored, with one warning that names where to move it (`~/.maxim/util/`). An ignored
+`llm.json` gets a warning that names `~/.maxim/config/llm.json`. Through 1.3.6 the two response files were read only
+from the launch directory or their environment variable, so move yours when you upgrade. In a source
+checkout, the checkout's own `data/util/` copy of a response file is read after the `~/.maxim/util/`
+one.
+
+Since 1.3.7 prompt templates are not looked up in the launch directory either, and the webhook API
+server no longer loads a `.env` file. If you kept its variables in one, export them in the shell or
+service that starts Maxim.
 
 ## Where Data Lives
 
@@ -72,6 +77,10 @@ maxim config set llm.max_response_tokens 256       # per-call max_tokens + promp
 maxim config set llm.deliberation_max_cycles 1     # PFC deliberation cap; 1 = one LLM call per turn (same)
 maxim config set auto_spawn.llm_server true        # spawn llama-cpp-server
 maxim config set auto_spawn.tunnel true            # spawn cloudflared
+maxim config set cloud.session_budget_usd 2        # cap a session's cloud spend in USD (default 5; 0 = no cap)
+maxim config set cloud.redaction_policy strict     # what a cloud model is sent: strict, standard (default) or relaxed
+maxim config set cloud.enabled false               # stop a saved cloud model from being called
+maxim config set doctor.advisory_check false       # turn off maxim doctor's security-advisory check (1.3.7, default true)
 
 maxim config get                                   # all fields + sources
 maxim config get llm.profile                       # one field
@@ -99,6 +108,21 @@ notebook, CI), nothing downloads without it, so a first `maxim.run()` in a noteb
 downloads a model silently. Set `maxim config set llm.auto_download true`, or call
 `maxim.download_model(name)`. An explicit `MAXIM_AUTO_DOWNLOAD_MODELS=0` overrides a config
 `true`.
+
+**Since 1.3.7 the `cloud.*` settings reach every cloud model**
+([#2043](https://github.com/dennys246/Maxim/issues/2043)). `cloud.session_budget_usd` and `--cloud-budget` cap every router that may use a
+cloud, and `cloud.redaction_policy` and `cloud.enabled false` apply to every cloud model. Claude spend
+is counted in full ([#2053](https://github.com/dennys246/Maxim/issues/2053)), so a cap is reached sooner than before. A malformed
+`MAXIM_CLOUD_SESSION_BUDGET` refuses the run. A command's output is withheld from cloud models under
+every redaction policy. `llm.backend` chooses the engine for a local model only; a cloud model keeps
+its own.
+
+**A cloud model still runs with the default `llm.n_ctx` of 8192 tokens**
+([#2045](https://github.com/dennys246/Maxim/issues/2045), open). Raise it with `--llm-n-ctx`.
+
+**`doctor.advisory_check`** (new in 1.3.7, config format 1.8, on by default) controls the
+[security-advisory check](/reference/cli/#security-advisory-check) in `maxim doctor`. An older Maxim
+reads a format 1.8 file with a warning.
 
 ## Environment Variables (per-session overrides)
 
