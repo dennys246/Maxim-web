@@ -1,7 +1,7 @@
 # maxim-web
 
-The **public front door** for Maxim: the landing page (`pymaxim.bio`) + the docs
-(`docs.pymaxim.bio`). A static site — **Astro + Starlight**, deployed on **Cloudflare Pages**.
+The **public front door** for Maxim: the landing page and the docs, both at `pymaxim.bio`.
+A static site — **Astro + Starlight**, deployed on **Cloudflare Workers**.
 
 ## Where this sits in the ecosystem
 
@@ -20,7 +20,7 @@ stay code-adjacent in `pymaxim/docs` — see "Docs source" below).
 - **Astro** (content-first, fast static output) + **Starlight** (the docs theme).
 - Markdown/MDX content. React components can be dropped in where interactivity is wanted
   (consistent with maxim-pulse's stack), but default to static.
-- Build → `dist/` → **Cloudflare Pages** (custom domains `pymaxim.bio` + `docs.pymaxim.bio`).
+- Build → `dist/` → **Cloudflare Workers** static assets (see Deploy below).
 
 ## Structure
 
@@ -83,10 +83,9 @@ build, that every walkthrough link lands on a real heading. Both fail the build.
 
 ## Domains
 
-- `pymaxim.bio` → the landing (`src/pages/index.astro`).
-- `docs.pymaxim.bio` → the Starlight docs (`src/content/docs/`).
-- Both served by one Cloudflare Pages project (or two — a Pages project can host both with a
-  base-path split, or run docs as a Starlight sub-site; decide when wiring Pages).
+- `pymaxim.bio` → the landing (`src/pages/index.astro`) and the Starlight docs (`src/content/docs/`).
+- `docs.pymaxim.bio` → a legacy alias that redirects to `pymaxim.bio`.
+- One Cloudflare Worker serves both (see Deploy below).
 
 ## Docs source (a decision to defer — don't block the bare version on it)
 
